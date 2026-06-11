@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的Get笔记 - 部署指南</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #fafafa;
+            --white: #ffffff;
+            --text: #1a1a1a;
+            --text-s: #555555;
+            --text-m: #999999;
+            --accent: #10b981;
+            --accent-h: #059669;
+            --accent-l: #ecfdf5;
+            --accent-lighter: #f0fdf4;
+            --border: #e5e7eb;
+            --border-light: #f0f0f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.1);
+            --radius: 16px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+            --font: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            --code-font: 'SF Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+        }
+
+        /* ===== Header ===== */
+        .hero {
+            text-align: center;
+            padding: 60px 0 48px;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 48px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--accent-l);
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero h1 span {
+            color: var(--accent);
+        }
+
+        .hero p {
+            font-size: 1.05rem;
+            color: var(--text-s);
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        /* ===== TOC ===== */
+        .toc {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 32px;
+            margin-bottom: 48px;
+        }
+
+        .toc-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .toc-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 24px;
+        }
+
+        .toc-list a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: var(--radius-xs);
+            color: var(--text-s);
+            text-decoration: none;
+            font-size: 0.92rem;
+            transition: all 0.2s;
+        }
+
+        .toc-list a:hover {
+            background: var(--accent-l);
+            color: var(--accent);
+        }
+
+        .toc-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: var(--accent-l);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* ===== Section ===== */
+        .section {
+            margin-bottom: 56px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--accent-l);
+        }
+
+        .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--accent);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .section-desc {
+            color: var(--text-s);
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+            line-height: 1.7;
+        }
+
+        /* ===== Sub-step ===== */
+        .step {
+            margin-bottom: 28px;
+        }
+
+        .step-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .step p {
+            color: var(--text-s);
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+
+        .step ul, .step ol {
+            color: var(--text-s);
+            font-size: 0.95rem;
+            padding-left: 24px;
+            margin-bottom: 12px;
+        }
+
+        .step li {
+            margin-bottom: 6px;
+        }
+
+        .step li strong {
+            color: var(--text);
+        }
+
+        /* ===== Click Path ===== */
+        .click-path {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: var(--radius-xs);
+            font-size: 0.88rem;
+            color: var(--text);
+            margin: 6px 0;
+            flex-wrap: wrap;
+        }
+
+        .click-path .arrow {
+            color: var(--text-m);
+            font-size: 0.75rem;
+        }
+
+        .click-path .btn-name {
+            background: var(--accent-l);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.84rem;
+        }
+
+        /* ===== Code Block ===== */
+        .code-block {
+            position: relative;
+            background: #1e1e2e;
+            border-radius: var(--radius-sm);
+            margin: 16px 0;
+            overflow: hidden;
+        }
+
+        .code-block-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: #181825;
+            border-bottom: 1px solid #313244;
+        }
+
+        .code-block-lang {
+            font-size: 0.78rem;
+            color: #a6adc8;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .code-copy {
+            background: none;
+            border: 1px solid #45475a;
+            color: #a6adc8;
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font);
+        }
+
+        .code-copy:hover {
+            background: #313244;
+            color: #cdd6f4;
+        }
+
+        .code-block pre {
+            padding: 16px 20px;
+            overflow-x: auto;
+            font-family: var(--code-font);
+            font-size: 0.85rem;
+            line-height: 1.7;
+            color: #cdd6f4;
+        }
+
+        .code-block code {
+            font-family: inherit;
+        }
+
+        /* SQL syntax highlighting */
+        .code-block.sql .kw { color: #cba6f7; }
+        .code-block.sql .fn { color: #89b4fa; }
+        .code-block.sql .str { color: #a6e3a1; }
+        .code-block.sql .cm { color: #6c7086; font-style: italic; }
+        .code-block.sql .type { color: #f9e2af; }
+        .code-block.sql .op { color: #89dceb; }
+
+        /* ===== Alert / Tip Box ===== */
+        .alert {
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            margin: 16px 0;
+            font-size: 0.92rem;
+            line-height: 1.7;
+            display: flex;
+            gap: 12px;
+        }
+
+        .alert-icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+        }
+
+        .alert-success {
+            background: var(--accent-l);
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+        }
+
+        .alert-danger {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .alert strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* ===== Screenshot Placeholder ===== */
+        .screenshot {
+            background: var(--white);
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-sm);
+            padding: 32px;
+            text-align: center;
+            margin: 16px 0;
+            color: var(--text-m);
+            font-size: 0.88rem;
+        }
+
+        .screenshot svg {
+            display: block;
+            margin: 0 auto 10px;
+            opacity: 0.4;
+        }
+
+        /* ===== Table ===== */
+        .env-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.9rem;
+        }
+
+        .env-table th {
+            background: var(--accent-l);
+            color: var(--accent);
+            font-weight: 600;
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 2px solid #a7f3d0;
+            font-size: 0.85rem;
+        }
+
+        .env-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-s);
+        }
+
+        .env-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .env-table code {
+            background: #f3f4f6;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: var(--code-font);
+            font-size: 0.84rem;
+            color: var(--accent-h);
+        }
+
+        /* ===== Checklist ===== */
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+
+        .checklist li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.95rem;
+            color: var(--text-s);
+        }
+
+        .checklist li:last-child {
+            border-bottom: none;
+        }
+
+        .checklist-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: var(--accent-l);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+            font-size: 0.7rem;
+        }
+
+        /* ===== FAQ ===== */
+        .faq-item {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .faq-q {
+            padding: 16px 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        .faq-q::after {
+            content: '+';
+            font-size: 1.2rem;
+            color: var(--accent);
+            font-weight: 300;
+            transition: transform 0.2s;
+        }
+
+        .faq-item.open .faq-q::after {
+            content: '-';
+        }
+
+        .faq-a {
+            padding: 0 20px 16px;
+            color: var(--text-s);
+            font-size: 0.92rem;
+            line-height: 1.7;
+            display: none;
+        }
+
+        .faq-item.open .faq-a {
+            display: block;
+        }
+
+        /* ===== Divider ===== */
+        .divider {
+            height: 1px;
+            background: var(--border-light);
+            margin: 40px 0;
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid var(--border-light);
+            color: var(--text-m);
+            font-size: 0.85rem;
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* ===== Progress Bar ===== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: var(--accent);
+            z-index: 1000;
+            transition: width 0.1s;
+        }
+
+        /* ===== Back to Top ===== */
+        .back-top {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            z-index: 999;
+        }
+
+        .back-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .back-top:hover {
+            background: var(--accent-h);
+            transform: translateY(-2px);
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 640px) {
+            .hero h1 { font-size: 1.6rem; }
+            .hero p { font-size: 0.95rem; }
+            .toc-list { grid-template-columns: 1fr; }
+            .section-title { font-size: 1.2rem; }
+            .container { padding: 0 16px 60px; }
+            .code-block pre { font-size: 0.78rem; padding: 12px 14px; }
+            .env-table { font-size: 0.82rem; }
+            .env-table th, .env-table td { padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<button class="back-top" id="backTop" title="回到顶部">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+</button>
+
+<div class="container">
+
+    <!-- ===== Hero ===== -->
+    <div class="hero">
+        <div class="hero-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            部署指南 v1.0
+        </div>
+        <h1>把 <span>我的Get笔记</span> 部署到云端</h1>
+        <p>从零开始，手把手教你部署到 Vercel + Supabase，实现公网访问、AI润色、用户注册登录、云端数据同步</p>
+    </div>
+
+    <!-- ===== TOC ===== -->
+    <div class="toc">
+        <div class="toc-title">目录导航</div>
+        <ul class="toc-list">
+            <li><a href="#prepare"><span class="toc-num">0</span> 准备工作</a></li>
+            <li><a href="#github"><span class="toc-num">1</span> 注册 GitHub 账号</a></li>
+            <li><a href="#supabase"><span class="toc-num">2</span> 注册 Supabase 并创建数据库</a></li>
+            <li><a href="#zhipu"><span class="toc-num">3</span> 获取智谱AI API Key</a></li>
+            <li><a href="#nodejs"><span class="toc-num">4</span> 安装 Node.js 和 Vercel CLI</a></li>
+            <li><a href="#deploy"><span class="toc-num">5</span> 部署到 Vercel</a></li>
+            <li><a href="#env"><span class="toc-num">6</span> 设置环境变量</a></li>
+            <li><a href="#verify"><span class="toc-num">7</span> 验证部署成功</a></li>
+            <li><a href="#faq"><span class="toc-num">8</span> 常见问题排查</a></li>
+        </ul>
+    </div>
+
+    <!-- ===== Section 0: 准备工作 ===== -->
+    <div class="section" id="prepare">
+        <div class="section-header">
+            <div class="section-num">0</div>
+            <h2 class="section-title">准备工作</h2>
+        </div>
+        <p class="section-desc">在开始部署之前，你需要注册以下 3 个平台的账号。全部免费，不需要信用卡。</p>
+
+        <div class="alert alert-info">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div><strong>预计耗时</strong>：整个部署过程大约需要 30~45 分钟。建议在电脑上操作，使用 Chrome 浏览器效果最佳。</div>
+        </div>
+
+        <p>你需要注册的 3 个账号：</p>
+        <ul class="checklist">
+            <li>
+                <span class="checklist-icon">1</span>
+                <div><strong>GitHub</strong> - 代码托管平台，Vercel 需要通过 GitHub 来部署你的项目<br>注册地址：<a href="https://github.com/signup" target="_blank" style="color:var(--accent)">https://github.com/signup</a></div>
+            </li>
+            <li>
+                <span class="checklist-icon">2</span>
+                <div><strong>Supabase</strong> - 开源的后端即服务（BaaS），提供数据库、用户认证等功能<br>注册地址：<a href="https://supabase.com/dashboard" target="_blank" style="color:var(--accent)">https://supabase.com/dashboard</a></div>
+            </li>
+            <li>
+                <span class="checklist-icon">3</span>
+                <div><strong>智谱AI</strong> - 提供 AI 文字润色能力的 API 服务<br>注册地址：<a href="https://open.bigmodel.cn" target="_blank" style="color:var(--accent)">https://open.bigmodel.cn</a></div>
+            </li>
+        </ul>
+
+        <div class="alert alert-warning">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div><strong>注意事项</strong>：请使用同一个邮箱注册所有账号，方便后续管理。每个账号注册后请验证邮箱。</div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ===== Section 1: GitHub ===== -->
+    <div class="section" id="github">
+        <div class="section-header">
+            <div class="section-num">1</div>
+            <h2 class="section-title">注册 GitHub 账号</h2>
+        </div>
+        <p class="section-desc">GitHub 是全球最大的代码托管平台。Vercel 会从 GitHub 读取你的项目代码并部署。</p>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>1.1 打开注册页面</div>
+            <p>在浏览器地址栏输入以下地址并回车：</p>
+            <div class="click-path">
+                <span class="btn-name">https://github.com/signup</span>
+            </div>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：GitHub 注册页面 - 显示邮箱输入框、密码输入框、用户名输入框]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>1.2 填写注册信息</div>
+            <p>在注册页面依次填写：</p>
+            <ul>
+                <li><strong>邮箱地址</strong> - 输入你的常用邮箱（如 QQ邮箱、163邮箱、Gmail）</li>
+                <li><strong>密码</strong> - 至少 15 个字符，或至少 8 个字符包含数字和字母</li>
+                <li><strong>用户名</strong> - 你的 GitHub 用户名（只能包含字母、数字、短横线）</li>
+            </ul>
+            <div class="alert alert-warning">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div><strong>记住你的用户名</strong>：后续步骤中会用到。建议写在便签上。</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>1.3 完成人机验证</div>
+            <p>点击页面中的验证按钮完成人机验证（可能会让你识别图片中的文字或选择特定图片）。</p>
+            <div class="click-path">
+                点击 <span class="btn-name">Create an account</span> 按钮
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>1.4 验证邮箱</div>
+            <p>注册完成后，GitHub 会向你填写的邮箱发送一封验证邮件：</p>
+            <ol>
+                <li>打开你的邮箱（QQ邮箱、163邮箱等）</li>
+                <li>找到来自 <strong>GitHub</strong> 的邮件（可能在「垃圾邮件」文件夹中）</li>
+                <li>点击邮件中的 <strong>Verify email address</strong> 按钮</li>
+                <li>页面显示验证成功即可</li>
+            </ol>
+            <div class="click-path">
+                邮箱收件箱 <span class="arrow">&rarr;</span> 找到 GitHub 邮件 <span class="arrow">&rarr;</span> 点击 <span class="btn-name">Verify email address</span>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>1.5 选择计划（跳过即可）</div>
+            <p>GitHub 可能会问你选择什么计划：</p>
+            <div class="click-path">
+                直接点击 <span class="btn-name">Continue for free</span>（免费版即可）
+            </div>
+            <p>后续的问卷（你用 GitHub 做什么、使用经验等）都可以跳过，点击 <strong>Skip</strong> 或 <strong>Continue</strong> 即可。</p>
+        </div>
+
+        <div class="alert alert-success">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div><strong>GitHub 账号注册完成！</strong>请记住你的 GitHub 用户名，下一步会用到。</div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ===== Section 2: Supabase ===== -->
+    <div class="section" id="supabase">
+        <div class="section-header">
+            <div class="section-num">2</div>
+            <h2 class="section-title">注册 Supabase 并创建数据库</h2>
+        </div>
+        <p class="section-desc">Supabase 是一个开源的 Firebase 替代品，我们将用它来存储用户数据和实现登录认证。</p>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>2.1 注册 Supabase 账号</div>
+            <p>在浏览器中打开：</p>
+            <div class="click-path">
+                <span class="btn-name">https://supabase.com/dashboard</span>
+            </div>
+            <p>点击页面上的登录/注册按钮：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">Start your project</span> 或 <span class="btn-name">Sign in with GitHub</span>
+            </div>
+            <div class="alert alert-info">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div><strong>推荐方式</strong>：使用 GitHub 账号直接登录，省去重复注册的麻烦。</div>
+            </div>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：Supabase 登录页面 - 显示 "Sign in with GitHub" 按钮]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>2.2 授权 GitHub 登录</div>
+            <p>点击 GitHub 登录后，会跳转到 GitHub 授权页面：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">Authorize Supabase</span>
+            </div>
+            <p>授权完成后会自动跳转回 Supabase 控制台。</p>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>2.3 创建新项目</div>
+            <p>进入 Supabase 控制台后，点击创建新项目：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">New Project</span> <span class="arrow">&rarr;</span> 填写项目信息
+            </div>
+            <p>在弹出的表单中填写：</p>
+            <ul>
+                <li><strong>Name</strong> - 输入项目名称，如 <code>get-note-db</code></li>
+                <li><strong>Database Password</strong> - 设置数据库密码（<strong>请务必记住这个密码！</strong>）</li>
+                <li><strong>Region</strong> - 选择 <code>Northeast Asia (Tokyo)</code> 或 <code>Southeast Asia (Singapore)</code>（离中国最近的服务器）</li>
+            </ul>
+            <div class="alert alert-warning">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div><strong>重要</strong>：Database Password 设置后无法查看，请务必记录下来！建议复制保存到备忘录。</div>
+            </div>
+            <div class="click-path">
+                点击 <span class="btn-name">Create new project</span> <span class="arrow">&rarr;</span> 等待 1~2 分钟
+            </div>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：Supabase 创建项目表单 - Name、Database Password、Region 三个字段]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>2.4 获取项目 URL 和 Key</div>
+            <p>项目创建完成后，进入项目控制台，获取部署所需的关键信息：</p>
+            <div class="click-path">
+                左侧菜单 <span class="arrow">&rarr;</span> 点击 <span class="btn-name">Settings</span> <span class="arrow">&rarr;</span> 点击 <span class="btn-name">API</span>
+            </div>
+            <p>在 API 设置页面中，找到以下两个值并复制保存：</p>
+            <ul>
+                <li><strong>Project URL</strong> - 类似 <code>https://xxxxx.supabase.co</code> 的地址</li>
+                <li><strong>service_role key</strong>（注意不是 anon public key！）- 一段很长的字符串，以 <code>eyJ</code> 开头</li>
+            </ul>
+            <div class="alert alert-danger">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <div><strong>安全提醒</strong>：<code>service_role key</code> 拥有数据库的完全访问权限，请勿公开泄露。不要提交到 GitHub 仓库中。我们将在 Vercel 的环境变量中安全地配置它。</div>
+            </div>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：Supabase API 设置页面 - 标注 Project URL 和 service_role key 的位置]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>2.5 创建数据库表结构</div>
+            <p>接下来我们需要在 Supabase 中创建数据库表。点击左侧菜单进入 SQL 编辑器：</p>
+            <div class="click-path">
+                左侧菜单 <span class="arrow">&rarr;</span> 点击 <span class="btn-name">SQL Editor</span> <span class="arrow">&rarr;</span> 点击 <span class="btn-name">New query</span>
+            </div>
+
+            <p>在 SQL 编辑器中，粘贴以下完整的 SQL 代码：</p>
+
+            <div class="code-block sql">
+                <div class="code-block-header">
+                    <span class="code-block-lang">SQL</span>
+                    <button class="code-copy" onclick="copyCode(this)">复制代码</button>
+                </div>
+<pre><code><span class="cm">-- =============================================</span>
+<span class="cm">-- 我的Get笔记 - 数据库初始化脚本</span>
+<span class="cm">-- 在 Supabase SQL Editor 中执行以下全部代码</span>
+<span class="cm">-- =============================================</span>
+
+<span class="cm">-- 1. 创建日记表</span>
+<span class="kw">CREATE TABLE IF NOT EXISTS</span> <span class="fn">diaries</span> (
+    <span class="kw">id</span>            <span class="type">TEXT</span> <span class="kw">PRIMARY KEY</span>,
+    <span class="kw">user_id</span>       <span class="type">UUID</span> <span class="kw">REFERENCES</span> auth.users(id) <span class="kw">ON DELETE CASCADE</span>,
+    <span class="kw">content</span>       <span class="type">TEXT</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">mood</span>          <span class="type">TEXT</span>,
+    <span class="kw">tags</span>          <span class="type">TEXT</span>,
+    <span class="kw">polished</span>      <span class="type">TEXT</span>,
+    <span class="kw">created_at</span>    <span class="type">TIMESTAMPTZ</span> <span class="kw">DEFAULT</span> <span class="fn">now</span>(),
+    <span class="kw">updated_at</span>    <span class="type">TIMESTAMPTZ</span> <span class="kw">DEFAULT</span> <span class="fn">now</span>(),
+    <span class="kw">synced_at</span>     <span class="type">TIMESTAMPTZ</span>
+);
+
+<span class="cm">-- 2. 创建灵感表</span>
+<span class="kw">CREATE TABLE IF NOT EXISTS</span> <span class="fn">insights</span> (
+    <span class="kw">id</span>            <span class="type">TEXT</span> <span class="kw">PRIMARY KEY</span>,
+    <span class="kw">user_id</span>       <span class="type">UUID</span> <span class="kw">REFERENCES</span> auth.users(id) <span class="kw">ON DELETE CASCADE</span>,
+    <span class="kw">content</span>       <span class="type">TEXT</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">source</span>        <span class="type">TEXT</span>,
+    <span class="kw">tags</span>          <span class="type">TEXT</span>,
+    <span class="kw">created_at</span>    <span class="type">TIMESTAMPTZ</span> <span class="kw">DEFAULT</span> <span class="fn">now</span>(),
+    <span class="kw">updated_at</span>    <span class="type">TIMESTAMPTZ</span> <span class="kw">DEFAULT</span> <span class="fn">now</span>(),
+    <span class="kw">synced_at</span>     <span class="type">TIMESTAMPTZ</span>
+);
+
+<span class="cm">-- 3. 创建AI润色记录表</span>
+<span class="kw">CREATE TABLE IF NOT EXISTS</span> <span class="fn">ai_records</span> (
+    <span class="kw">id</span>            <span class="type">TEXT</span> <span class="kw">PRIMARY KEY</span>,
+    <span class="kw">user_id</span>       <span class="type">UUID</span> <span class="kw">REFERENCES</span> auth.users(id) <span class="kw">ON DELETE CASCADE</span>,
+    <span class="kw">original</span>      <span class="type">TEXT</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">polished</span>      <span class="type">TEXT</span>,
+    <span class="kw">model</span>         <span class="type">TEXT</span>,
+    <span class="kw">created_at</span>    <span class="type">TIMESTAMPTZ</span> <span class="kw">DEFAULT</span> <span class="fn">now</span>(),
+    <span class="kw">synced_at</span>     <span class="type">TIMESTAMPTZ</span>
+);
+
+<span class="cm">-- 4. 创建金句表</span>
+<span class="kw">CREATE TABLE IF NOT EXISTS</span> <span class="fn">quotes</span> (
+    <span class="kw">id</span>            <span class="type">TEXT</span> <span class="kw">PRIMARY KEY</span>,
+    <span class="kw">user_id</span>       <span class="type">UUID</span> <span class="kw">REFERENCES</span> auth.users(id) <span class="kw">ON DELETE CASCADE</span>,
+    <span class="kw">content</span>       <span class="type">TEXT</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">author</span>        <span class="type">TEXT</span>,
+    <span class="kw">source</span>        <span class="type">TEXT</span>,
+    <span class="kw">tags</span>          <span class="type">TEXT</span>,
+    <span class="kw">created_at</span>    <span class="type">TIMESTAMPTZ</span> <span class="kw">DEFAULT</span> <span class="fn">now</span>(),
+    <span class="kw">updated_at</span>    <span class="type">TIMESTAMPTZ</span> <span class="kw">DEFAULT</span> <span class="fn">now</span>(),
+    <span class="kw">synced_at</span>     <span class="type">TIMESTAMPTZ</span>
+);
+
+<span class="cm">-- 5. 创建时间线/笔记表</span>
+<span class="kw">CREATE TABLE IF NOT EXISTS</span> <span class="fn">timeline</span> (
+    <span class="kw">id</span>            <span class="type">TEXT</span> <span class="kw">PRIMARY KEY</span>,
+    <span class="kw">user_id</span>       <span class="type">UUID</span> <span class="kw">REFERENCES</span> auth.users(id) <span class="kw">ON DELETE CASCADE</span>,
+    <span class="kw">content</span>       <span class="type">TEXT</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">type</span>          <span class="type">TEXT</span>,
+    <span class="kw">tags</span>          <span class="type">TEXT</span>,
+    <span class="kw">created_at</span>    <span class="type">TIMESTAMPTZ</span> <span class="kw">DEFAULT</span> <span class="fn">now</span>(),
+    <span class="kw">updated_at</span>    <span class="type">TIMESTAMPTZ</span> <span class="kw">DEFAULT</span> <span class="fn">now</span>(),
+    <span class="kw">synced_at</span>     <span class="type">TIMESTAMPTZ</span>
+);
+
+<span class="cm">-- =============================================</span>
+<span class="cm">-- 6. 设置行级安全策略 (RLS)</span>
+<span class="cm">-- 确保用户只能访问自己的数据</span>
+<span class="cm">-- =============================================</span>
+
+<span class="kw">ALTER TABLE</span> <span class="fn">diaries</span>    <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> <span class="fn">insights</span>   <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> <span class="fn">ai_records</span> <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> <span class="fn">quotes</span>     <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> <span class="fn">timeline</span>   <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+
+<span class="cm">-- 为每张表创建安全策略</span>
+<span class="cm">-- 允许认证用户查看自己的数据</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can view own diaries"</span>
+    <span class="kw">ON</span> <span class="fn">diaries</span> <span class="kw">FOR</span> <span class="kw">SELECT</span>
+    <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can insert own diaries"</span>
+    <span class="kw">ON</span> <span class="fn">diaries</span> <span class="kw">FOR</span> <span class="kw">INSERT</span>
+    <span class="kw">WITH CHECK</span> (auth.uid() <span class="op">=</span> user_id);
+
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can update own diaries"</span>
+    <span class="kw">ON</span> <span class="fn">diaries</span> <span class="kw">FOR</span> <span class="kw">UPDATE</span>
+    <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can delete own diaries"</span>
+    <span class="kw">ON</span> <span class="fn">diaries</span> <span class="kw">FOR</span> <span class="kw">DELETE</span>
+    <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+
+<span class="cm">-- insights 表策略</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can view own insights"</span>
+    <span class="kw">ON</span> <span class="fn">insights</span> <span class="kw">FOR</span> <span class="kw">SELECT</span> <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can insert own insights"</span>
+    <span class="kw">ON</span> <span class="fn">insights</span> <span class="kw">FOR</span> <span class="kw">INSERT</span> <span class="kw">WITH CHECK</span> (auth.uid() <span class="op">=</span> user_id);
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can update own insights"</span>
+    <span class="kw">ON</span> <span class="fn">insights</span> <span class="kw">FOR</span> <span class="kw">UPDATE</span> <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can delete own insights"</span>
+    <span class="kw">ON</span> <span class="fn">insights</span> <span class="kw">FOR</span> <span class="kw">DELETE</span> <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+
+<span class="cm">-- ai_records 表策略</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can view own ai_records"</span>
+    <span class="kw">ON</span> <span class="fn">ai_records</span> <span class="kw">FOR</span> <span class="kw">SELECT</span> <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can insert own ai_records"</span>
+    <span class="kw">ON</span> <span class="fn">ai_records</span> <span class="kw">FOR</span> <span class="kw">INSERT</span> <span class="kw">WITH CHECK</span> (auth.uid() <span class="op">=</span> user_id);
+
+<span class="cm">-- quotes 表策略</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can view own quotes"</span>
+    <span class="kw">ON</span> <span class="fn">quotes</span> <span class="kw">FOR</span> <span class="kw">SELECT</span> <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can insert own quotes"</span>
+    <span class="kw">ON</span> <span class="fn">quotes</span> <span class="kw">FOR</span> <span class="kw">INSERT</span> <span class="kw">WITH CHECK</span> (auth.uid() <span class="op">=</span> user_id);
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can update own quotes"</span>
+    <span class="kw">ON</span> <span class="fn">quotes</span> <span class="kw">FOR</span> <span class="kw">UPDATE</span> <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can delete own quotes"</span>
+    <span class="kw">ON</span> <span class="fn">quotes</span> <span class="kw">FOR</span> <span class="kw">DELETE</span> <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+
+<span class="cm">-- timeline 表策略</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can view own timeline"</span>
+    <span class="kw">ON</span> <span class="fn">timeline</span> <span class="kw">FOR</span> <span class="kw">SELECT</span> <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can insert own timeline"</span>
+    <span class="kw">ON</span> <span class="fn">timeline</span> <span class="kw">FOR</span> <span class="kw">INSERT</span> <span class="kw">WITH CHECK</span> (auth.uid() <span class="op">=</span> user_id);
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can update own timeline"</span>
+    <span class="kw">ON</span> <span class="fn">timeline</span> <span class="kw">FOR</span> <span class="kw">UPDATE</span> <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+<span class="kw">CREATE POLICY</span> <span class="str">"Users can delete own timeline"</span>
+    <span class="kw">ON</span> <span class="fn">timeline</span> <span class="kw">FOR</span> <span class="kw">DELETE</span> <span class="kw">USING</span> (auth.uid() <span class="op">=</span> user_id);
+
+<span class="cm">-- =============================================</span>
+<span class="cm">-- 7. 允许 service_role 绕过 RLS</span>
+<span class="cm">-- （后端 API 需要用 service_role key 访问所有数据）</span>
+<span class="cm">-- =============================================</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"Service role full access diaries"</span>
+    <span class="kw">ON</span> <span class="fn">diaries</span> <span class="kw">FOR ALL</span>
+    <span class="kw">USING</span> (auth.role() <span class="op">=</span> <span class="str">'service_role'</span>);
+
+<span class="kw">CREATE POLICY</span> <span class="str">"Service role full access insights"</span>
+    <span class="kw">ON</span> <span class="fn">insights</span> <span class="kw">FOR ALL</span>
+    <span class="kw">USING</span> (auth.role() <span class="op">=</span> <span class="str">'service_role'</span>);
+
+<span class="kw">CREATE POLICY</span> <span class="str">"Service role full access ai_records"</span>
+    <span class="kw">ON</span> <span class="fn">ai_records</span> <span class="kw">FOR ALL</span>
+    <span class="kw">USING</span> (auth.role() <span class="op">=</span> <span class="str">'service_role'</span>);
+
+<span class="kw">CREATE POLICY</span> <span class="str">"Service role full access quotes"</span>
+    <span class="kw">ON</span> <span class="fn">quotes</span> <span class="kw">FOR ALL</span>
+    <span class="kw">USING</span> (auth.role() <span class="op">=</span> <span class="str">'service_role'</span>);
+
+<span class="kw">CREATE POLICY</span> <span class="str">"Service role full access timeline"</span>
+    <span class="kw">ON</span> <span class="fn">timeline</span> <span class="kw">FOR ALL</span>
+    <span class="kw">USING</span> (auth.role() <span class="op">=</span> <span class="str">'service_role'</span>);</code></pre>
+            </div>
+
+            <div class="alert alert-warning">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div><strong>注意</strong>：请复制上面的<strong>全部</strong> SQL 代码（从注释开始到最后一个分号结束），粘贴到 SQL 编辑器中。</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>2.6 执行 SQL</div>
+            <p>粘贴完成后，点击右下角的运行按钮：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">Run</span>（或 <span class="btn-name">Run query</span>）按钮
+            </div>
+            <p>如果执行成功，底部会显示 <strong>Success</strong> 提示。如果出现红色错误信息，请检查是否完整复制了所有 SQL 代码。</p>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：SQL Editor 执行成功后的 "Success" 提示]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>2.7 验证表创建成功</div>
+            <p>在左侧菜单中点击 <strong>Table Editor</strong>，你应该能看到以下 5 张表：</p>
+            <div class="click-path">
+                左侧菜单 <span class="arrow">&rarr;</span> 点击 <span class="btn-name">Table Editor</span>
+            </div>
+            <ul>
+                <li><code>diaries</code> - 日记表</li>
+                <li><code>insights</code> - 灵感表</li>
+                <li><code>ai_records</code> - AI润色记录表</li>
+                <li><code>quotes</code> - 金句表</li>
+                <li><code>timeline</code> - 时间线/笔记表</li>
+            </ul>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：Table Editor 页面 - 显示 5 张表列表]
+            </div>
+        </div>
+
+        <div class="alert alert-success">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div><strong>Supabase 配置完成！</strong>请确保你已经保存了以下两个值：<br>- Project URL（类似 https://xxxxx.supabase.co）<br>- service_role key（以 eyJ 开头的长字符串）</div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ===== Section 3: 智谱AI ===== -->
+    <div class="section" id="zhipu">
+        <div class="section-header">
+            <div class="section-num">3</div>
+            <h2 class="section-title">获取智谱AI API Key</h2>
+        </div>
+        <p class="section-desc">智谱AI 提供 GLM 系列大模型 API，我们将用它来实现文字润色功能。新用户注册赠送免费额度。</p>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>3.1 注册智谱AI账号</div>
+            <p>在浏览器中打开：</p>
+            <div class="click-path">
+                <span class="btn-name">https://open.bigmodel.cn</span>
+            </div>
+            <p>点击右上角的注册按钮：</p>
+            <div class="click-path">
+                点击右上角 <span class="btn-name">注册</span> <span class="arrow">&rarr;</span> 使用手机号注册
+            </div>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：智谱AI开放平台首页 - 右上角注册按钮]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>3.2 完成实名认证</div>
+            <p>注册后需要完成实名认证才能使用 API：</p>
+            <div class="click-path">
+                登录后 <span class="arrow">&rarr;</span> 页面提示实名认证 <span class="arrow">&rarr;</span> 输入姓名和身份证号
+            </div>
+            <div class="alert alert-info">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div><strong>说明</strong>：智谱AI要求实名认证，这是国内大模型服务的通用要求。你的信息仅用于合规，不会被滥用。</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>3.3 创建 API Key</div>
+            <p>认证完成后，进入控制台创建 API Key：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">控制台</span> <span class="arrow">&rarr;</span> 左侧菜单 <span class="arrow">&rarr;</span> 点击 <span class="btn-name">API Keys</span> <span class="arrow">&rarr;</span> 点击 <span class="btn-name">创建 API Key</span>
+            </div>
+            <p>在弹出的对话框中：</p>
+            <ul>
+                <li>输入一个名称，如 <code>get-note</code></li>
+                <li>点击 <strong>创建</strong> 按钮</li>
+            </ul>
+            <div class="alert alert-danger">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <div><strong>API Key 只显示一次！</strong>创建后请立即复制保存。关闭对话框后无法再查看，只能重新创建。</div>
+            </div>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：API Keys 页面 - 创建 API Key 的对话框，显示生成的 Key]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>3.4 复制保存 API Key</div>
+            <p>API Key 格式类似：<code>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.xxxxxx</code></p>
+            <p>请将这个 Key 复制并保存到你的备忘录中，后续步骤会用到。</p>
+        </div>
+
+        <div class="alert alert-success">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div><strong>智谱AI API Key 获取完成！</strong>新用户通常赠送一定的免费调用额度，足够日常使用。</div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ===== Section 4: Node.js ===== -->
+    <div class="section" id="nodejs">
+        <div class="section-header">
+            <div class="section-num">4</div>
+            <h2 class="section-title">安装 Node.js 和 Vercel CLI</h2>
+        </div>
+        <p class="section-desc">Node.js 是 JavaScript 运行环境，Vercel CLI 是部署工具。我们通过命令行来部署项目。</p>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>4.1 下载安装 Node.js</div>
+            <p>在浏览器中打开 Node.js 官网：</p>
+            <div class="click-path">
+                <span class="btn-name">https://nodejs.org</span>
+            </div>
+            <p>点击下载 <strong>LTS</strong>（长期支持）版本：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">LTS</span>（绿色按钮）<span class="arrow">&rarr;</span> 下载 .msi 文件（Windows）或 .pkg 文件（Mac）
+            </div>
+            <div class="alert alert-info">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div><strong>如何选择版本</strong>：页面会显示两个版本，请选择左侧的 <strong>LTS</strong>（推荐大多数用户），不要选 Current（实验版本）。</div>
+            </div>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：Node.js 官网首页 - LTS 和 Current 两个下载按钮]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>4.2 安装 Node.js</div>
+            <p><strong>Windows 用户：</strong></p>
+            <ol>
+                <li>双击下载的 <code>.msi</code> 文件</li>
+                <li>一路点击 <strong>Next</strong>（下一步）</li>
+                <li>勾选 <strong>Automatically install the necessary tools</strong>（自动安装必要工具）</li>
+                <li>点击 <strong>Install</strong>（安装）</li>
+                <li>等待安装完成，点击 <strong>Finish</strong></li>
+            </ol>
+            <p><strong>Mac 用户：</strong></p>
+            <ol>
+                <li>双击下载的 <code>.pkg</code> 文件</li>
+                <li>一路点击 <strong>Continue</strong>（继续）</li>
+                <li>点击 <strong>Install</strong>（安装）</li>
+                <li>输入电脑密码确认</li>
+                <li>等待安装完成，点击 <strong>Close</strong></li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>4.3 验证 Node.js 安装</div>
+            <p>打开终端/命令行：</p>
+            <ul>
+                <li><strong>Windows</strong>：按 <code>Win + R</code>，输入 <code>cmd</code>，回车</li>
+                <li><strong>Mac</strong>：按 <code>Cmd + Space</code>，输入 <code>Terminal</code>，回车</li>
+            </ul>
+            <p>在终端中输入以下命令并回车：</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-lang">Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)">复制</button>
+                </div>
+<pre><code>node -v</code></pre>
+            </div>
+            <p>如果安装成功，会显示版本号，例如：<code>v20.11.0</code></p>
+            <p>再输入以下命令验证 npm（Node.js 自带的包管理器）：</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-lang">Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)">复制</button>
+                </div>
+<pre><code>npm -v</code></pre>
+            </div>
+            <p>同样会显示版本号，例如：<code>10.2.4</code></p>
+            <div class="alert alert-warning">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div><strong>如果提示 "node 不是内部或外部命令"</strong>：请关闭终端重新打开，或重启电脑。如果仍然不行，请重新安装 Node.js 并确保勾选了 "Add to PATH" 选项。</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>4.4 安装 Vercel CLI</div>
+            <p>在终端中输入以下命令安装 Vercel 命令行工具：</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-lang">Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)">复制</button>
+                </div>
+<pre><code>npm install -g vercel</code></pre>
+            </div>
+            <p>等待安装完成（可能需要 1~2 分钟）。安装完成后验证：</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-lang">Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)">复制</button>
+                </div>
+<pre><code>vercel -v</code></pre>
+            </div>
+            <p>会显示 Vercel CLI 的版本号，例如：<code>33.0.0</code></p>
+        </div>
+
+        <div class="alert alert-success">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div><strong>Node.js 和 Vercel CLI 安装完成！</strong>接下来就可以开始部署了。</div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ===== Section 5: Deploy ===== -->
+    <div class="section" id="deploy">
+        <div class="section-header">
+            <div class="section-num">5</div>
+            <h2 class="section-title">部署到 Vercel</h2>
+        </div>
+        <p class="section-desc">现在将项目代码部署到 Vercel。Vercel 会为你的项目生成一个公网可访问的网址。</p>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>5.1 准备项目文件</div>
+            <p>确保你的项目文件夹包含以下文件结构：</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-lang">File Structure</span>
+                </div>
+<pre><code>get-note/
+  ├── api/
+  │   ├── auth.js        # 用户认证 API
+  │   ├── data.js        # 数据增删改查 API
+  │   ├── polish.js      # AI 润色 API
+  │   └── sync.js        # 数据同步 API
+  ├── index.html          # 主页面
+  ├── landing.html        # 落地页
+  ├── package.json        # 项目配置
+  └── vercel.json         # Vercel 配置</code></pre>
+            </div>
+            <div class="alert alert-info">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div><strong>提示</strong>：如果你还没有项目文件，请先从 GitHub 下载或克隆项目代码。</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>5.2 打开终端并进入项目目录</div>
+            <p>在终端中，使用 <code>cd</code> 命令进入项目文件夹：</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-lang">Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)">复制</button>
+                </div>
+<pre><code>cd /path/to/your/get-note</code></pre>
+            </div>
+            <div class="alert alert-info">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div><strong>Windows 用户提示</strong>：将 <code>/path/to/your/get-note</code> 替换为你的实际路径，例如 <code>C:\Users\你的用户名\Desktop\get-note</code>。也可以先在文件管理器中打开项目文件夹，然后在地址栏输入 <code>cmd</code> 回车，直接在此目录打开终端。</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>5.3 安装项目依赖</div>
+            <p>在项目目录中运行以下命令安装依赖：</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-lang">Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)">复制</button>
+                </div>
+<pre><code>npm install</code></pre>
+            </div>
+            <p>等待安装完成。会在项目中生成一个 <code>node_modules</code> 文件夹。</p>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>5.4 登录 Vercel</div>
+            <p>在终端中运行以下命令登录 Vercel：</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-lang">Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)">复制</button>
+                </div>
+<pre><code>vercel login</code></pre>
+            </div>
+            <p>Vercel 会询问你选择哪种登录方式：</p>
+            <div class="click-path">
+                使用方向键选择 <span class="btn-name">GitHub</span> <span class="arrow">&rarr;</span> 按 <span class="btn-name">Enter</span>
+            </div>
+            <p>浏览器会自动打开 GitHub 授权页面：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">Authorize Vercel</span> <span class="arrow">&rarr;</span> 浏览器显示 <span class="btn-name">Success</span>
+            </div>
+            <p>回到终端，会显示 <strong>Logged in as 你的用户名</strong>。</p>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：终端显示 "Logged in as xxx" 成功信息]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>5.5 执行部署</div>
+            <p>在终端中运行部署命令：</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-lang">Terminal</span>
+                    <button class="code-copy" onclick="copyCode(this)">复制</button>
+                </div>
+<pre><code>vercel --prod</code></pre>
+            </div>
+            <p>首次部署时，Vercel 会问你几个问题，按以下方式回答：</p>
+
+            <p><strong>问题 1：Set up and deploy?</strong></p>
+            <div class="click-path">
+                输入 <span class="btn-name">Y</span>（或直接按 Enter）
+            </div>
+
+            <p><strong>问题 2：Which scope do you want to deploy to?</strong></p>
+            <div class="click-path">
+                选择你的用户名（直接按 Enter 即可）
+            </div>
+
+            <p><strong>问题 3：Link to existing project?</strong></p>
+            <div class="click-path">
+                输入 <span class="btn-name">N</span>（创建新项目）
+            </div>
+
+            <p><strong>问题 4：What's your project's name?</strong></p>
+            <div class="click-path">
+                输入 <span class="btn-name">get-note</span>（或你喜欢的项目名）
+            </div>
+
+            <p><strong>问题 5：In which directory is your code located?</strong></p>
+            <div class="click-path">
+                直接按 <span class="btn-name">Enter</span>（使用当前目录 ./ ）
+            </div>
+
+            <div class="alert alert-warning">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div><strong>注意</strong>：此时部署会成功，但功能还无法使用，因为还没有配置环境变量。请继续下一步设置环境变量。</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>5.6 记录部署地址</div>
+            <p>部署成功后，终端会显示你的项目地址：</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-lang">Terminal Output</span>
+                </div>
+<pre><code>> Production: https://get-note-xxxxx.vercel.app [3s]</code></pre>
+            </div>
+            <p>请复制这个 URL，这就是你的应用公网地址。</p>
+        </div>
+
+        <div class="alert alert-success">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div><strong>项目已部署到 Vercel！</strong>接下来需要设置环境变量，让应用连接到 Supabase 和智谱AI。</div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ===== Section 6: Environment Variables ===== -->
+    <div class="section" id="env">
+        <div class="section-header">
+            <div class="section-num">6</div>
+            <h2 class="section-title">设置环境变量</h2>
+        </div>
+        <p class="section-desc">环境变量是存储敏感配置信息的安全方式。我们需要配置 3 个环境变量来连接 Supabase 和智谱AI。</p>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>6.1 打开 Vercel 控制台</div>
+            <p>在浏览器中打开 Vercel 控制台：</p>
+            <div class="click-path">
+                <span class="btn-name">https://vercel.com/dashboard</span>
+            </div>
+            <p>使用 GitHub 账号登录（如果还没登录的话）。</p>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>6.2 进入项目设置</div>
+            <p>在 Vercel 控制台中找到你的 <strong>get-note</strong> 项目：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">get-note</span> 项目卡片 <span class="arrow">&rarr;</span> 顶部标签栏 <span class="arrow">&rarr;</span> 点击 <span class="btn-name">Settings</span>
+            </div>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：Vercel 项目页面 - 顶部 Settings 标签]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>6.3 进入环境变量设置</div>
+            <p>在 Settings 页面左侧菜单中：</p>
+            <div class="click-path">
+                左侧菜单 <span class="arrow">&rarr;</span> 点击 <span class="btn-name">Environment Variables</span>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>6.4 添加环境变量</div>
+            <p>你需要添加以下 3 个环境变量。逐个点击 <strong>Add New</strong> 按钮添加：</p>
+
+            <table class="env-table">
+                <thead>
+                    <tr>
+                        <th>Key（变量名）</th>
+                        <th>Value（变量值）</th>
+                        <th>来源</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>SUPABASE_URL</code></td>
+                        <td>你的 Supabase Project URL<br>例如：<code>https://abc123.supabase.co</code></td>
+                        <td>第二步 2.4 获取</td>
+                    </tr>
+                    <tr>
+                        <td><code>SUPABASE_SERVICE_KEY</code></td>
+                        <td>你的 Supabase service_role key<br>例如：<code>eyJhbGciOi...</code></td>
+                        <td>第二步 2.4 获取</td>
+                    </tr>
+                    <tr>
+                        <td><code>ZHIPU_API_KEY</code></td>
+                        <td>你的智谱AI API Key<br>例如：<code>1234567.xxxxxx</code></td>
+                        <td>第三步 3.3 获取</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>添加每个变量的操作步骤：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">Add New</span> <span class="arrow">&rarr;</span> 在 Name 输入变量名 <span class="arrow">&rarr;</span> 在 Value 输入变量值 <span class="arrow">&rarr;</span> Environment 勾选 <span class="btn-name">Production</span>、<span class="btn-name">Preview</span>、<span class="btn-name">Development</span> <span class="arrow">&rarr;</span> 点击 <span class="btn-name">Save</span>
+            </div>
+            <div class="alert alert-warning">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <div><strong>重要</strong>：变量名必须<strong>完全一致</strong>（区分大小写），包括下划线。Environment 请全部勾选。</div>
+            </div>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：Vercel 环境变量添加表单 - Name、Value、Environment 三个字段]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>6.5 重新部署使环境变量生效</div>
+            <p>添加完环境变量后，需要重新部署才能生效：</p>
+            <div class="click-path">
+                顶部标签栏 <span class="arrow">&rarr;</span> 点击 <span class="btn-name">Deployments</span> <span class="arrow">&rarr;</span> 找到最新的部署记录 <span class="arrow">&rarr;</span> 点击右侧 <span class="btn-name">...</span>（三个点）<span class="arrow">&rarr;</span> 点击 <span class="btn-name">Redeploy</span>
+            </div>
+            <p>在弹出的确认框中：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">Redeploy</span> 确认
+            </div>
+            <p>等待 1~2 分钟，部署完成后环境变量即生效。</p>
+            <div class="alert alert-info">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div><strong>也可以用命令行重新部署</strong>：在项目目录终端中运行 <code>vercel --prod</code> 即可。</div>
+            </div>
+        </div>
+
+        <div class="alert alert-success">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div><strong>环境变量配置完成！</strong>现在你的应用已经连接了 Supabase 数据库和智谱AI 服务。</div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ===== Section 7: Verify ===== -->
+    <div class="section" id="verify">
+        <div class="section-header">
+            <div class="section-num">7</div>
+            <h2 class="section-title">验证部署成功</h2>
+        </div>
+        <p class="section-desc">现在来验证所有功能是否正常工作。</p>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>7.1 打开你的应用</div>
+            <p>在浏览器中打开你的 Vercel 部署地址：</p>
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span class="code-block-lang">URL</span>
+                </div>
+<pre><code>https://get-note-xxxxx.vercel.app</code></pre>
+            </div>
+            <p>你应该能看到「我的Get笔记」的页面。</p>
+            <div class="screenshot">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                [截图位置：浏览器中显示的应用首页]
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>7.2 测试用户注册</div>
+            <p>点击页面上的登录/注册按钮：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">登录</span> 或 <span class="btn-name">注册</span> 按钮 <span class="arrow">&rarr;</span> 输入邮箱和密码 <span class="arrow">&rarr;</span> 点击 <span class="btn-name">注册</span>
+            </div>
+            <p>如果注册成功，说明 Supabase 连接正常。</p>
+            <div class="alert alert-info">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div><strong>提示</strong>：首次注册后可能需要到邮箱中确认验证链接（取决于 Supabase 的 Email 确认设置）。如果需要关闭邮箱确认，可以在 Supabase 控制台的 Authentication &gt; Settings 中关闭 "Enable email confirmations"。</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>7.3 测试 AI 润色功能</div>
+            <p>注册登录后，创建一条笔记并测试 AI 润色：</p>
+            <div class="click-path">
+                输入一段文字 <span class="arrow">&rarr;</span> 点击 <span class="btn-name">AI润色</span> 按钮 <span class="arrow">&rarr;</span> 等待 2~5 秒
+            </div>
+            <p>如果返回了润色后的文字，说明智谱AI API 连接正常。</p>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>7.4 测试数据同步</div>
+            <p>创建几条笔记/日记/灵感，然后测试云端同步：</p>
+            <div class="click-path">
+                点击 <span class="btn-name">云同步</span> 或 <span class="btn-name">同步</span> 按钮 <span class="arrow">&rarr;</span> 选择 <span class="btn-name">上传到云端</span>
+            </div>
+            <p>然后可以在 Supabase 控制台的 Table Editor 中查看数据是否已保存：</p>
+            <div class="click-path">
+                Supabase 控制台 <span class="arrow">&rarr;</span> <span class="btn-name">Table Editor</span> <span class="arrow">&rarr;</span> 选择任意一张表 <span class="arrow">&rarr;</span> 查看数据
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title"><span class="step-dot"></span>7.5 功能验证清单</div>
+            <p>请逐项检查以下功能：</p>
+            <ul class="checklist">
+                <li>
+                    <span class="checklist-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <div>页面能正常打开，显示完整 UI</div>
+                </li>
+                <li>
+                    <span class="checklist-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <div>能注册新账号并登录</div>
+                </li>
+                <li>
+                    <span class="checklist-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <div>AI 润色功能正常返回结果</div>
+                </li>
+                <li>
+                    <span class="checklist-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <div>数据能保存到 Supabase 数据库</div>
+                </li>
+                <li>
+                    <span class="checklist-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <div>云端同步功能正常</div>
+                </li>
+                <li>
+                    <span class="checklist-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <div>用手机浏览器也能正常访问</div>
+                </li>
+            </ul>
+        </div>
+
+        <div class="alert alert-success">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div><strong>恭喜！部署全部完成！</strong>你的「我的Get笔记」现在已经可以公网访问了。你可以把网址分享给任何人使用。</div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ===== Section 8: FAQ ===== -->
+    <div class="section" id="faq">
+        <div class="section-header">
+            <div class="section-num">8</div>
+            <h2 class="section-title">常见问题排查</h2>
+        </div>
+        <p class="section-desc">如果部署过程中遇到问题，请参考以下常见问题的解决方案。</p>
+
+        <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">部署后页面能打开，但注册/登录报错？</div>
+            <div class="faq-a">
+                <p><strong>可能原因</strong>：Supabase 环境变量配置错误。</p>
+                <p><strong>排查步骤</strong>：</p>
+                <ol>
+                    <li>检查 <code>SUPABASE_URL</code> 是否正确（必须包含 <code>https://</code> 前缀）</li>
+                    <li>检查 <code>SUPABASE_SERVICE_KEY</code> 是否是 <strong>service_role</strong> key（不是 anon key）</li>
+                    <li>确认环境变量添加后已经<strong>重新部署</strong></li>
+                    <li>在 Vercel 控制台 &gt; Deployments 中查看最新部署的日志，看是否有错误信息</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">AI 润色功能没有反应或报错？</div>
+            <div class="faq-a">
+                <p><strong>可能原因</strong>：智谱AI API Key 配置错误或额度不足。</p>
+                <p><strong>排查步骤</strong>：</p>
+                <ol>
+                    <li>检查 <code>ZHIPU_API_KEY</code> 是否正确复制（没有多余空格）</li>
+                    <li>登录智谱AI控制台查看 API 额度是否用完</li>
+                    <li>确认环境变量添加后已经<strong>重新部署</strong></li>
+                    <li>打开浏览器开发者工具（F12），查看 Console 和 Network 标签中的错误信息</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">注册时提示 "Email not confirmed"？</div>
+            <div class="faq-a">
+                <p><strong>原因</strong>：Supabase 默认开启了邮箱确认功能。</p>
+                <p><strong>解决方案</strong>（关闭邮箱确认）：</p>
+                <div class="click-path">
+                    Supabase 控制台 <span class="arrow">&rarr;</span> <span class="btn-name">Authentication</span> <span class="arrow">&rarr;</span> <span class="btn-name">Providers</span> <span class="arrow">&rarr;</span> Email 区域 <span class="arrow">&rarr;</span> 关闭 <span class="btn-name">Enable email confirmations</span> <span class="arrow">&rarr;</span> 点击 <span class="btn-name">Save</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">终端提示 "vercel 不是内部或外部命令"？</div>
+            <div class="faq-a">
+                <p><strong>原因</strong>：Vercel CLI 没有安装成功或不在系统 PATH 中。</p>
+                <p><strong>解决方案</strong>：</p>
+                <ol>
+                    <li>确认 Node.js 已正确安装（运行 <code>node -v</code> 检查）</li>
+                    <li>重新安装 Vercel CLI：<code>npm install -g vercel</code></li>
+                    <li>如果仍然不行，尝试使用 npx：<code>npx vercel --prod</code></li>
+                    <li>Windows 用户可以尝试以管理员身份运行终端</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">部署成功但访问显示 404？</div>
+            <div class="faq-a">
+                <p><strong>原因</strong>：可能是 <code>vercel.json</code> 配置问题或文件路径不对。</p>
+                <p><strong>排查步骤</strong>：</p>
+                <ol>
+                    <li>确认项目根目录有 <code>index.html</code> 文件</li>
+                    <li>确认项目根目录有 <code>vercel.json</code> 配置文件</li>
+                    <li>检查 <code>api/</code> 文件夹中的 JS 文件是否存在</li>
+                    <li>在 Vercel 控制台查看部署日志是否有构建错误</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">数据同步后，换设备登录看不到数据？</div>
+            <div class="faq-a">
+                <p><strong>原因</strong>：可能是 RLS 策略配置问题或同步方向不对。</p>
+                <p><strong>排查步骤</strong>：</p>
+                <ol>
+                    <li>确认第二步的 SQL 全部执行成功（包括 RLS 策略）</li>
+                    <li>确认同步时选择的是「上传到云端」而不是仅本地保存</li>
+                    <li>在新设备上登录后，选择「从云端下载」</li>
+                    <li>在 Supabase Table Editor 中确认数据确实存在</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">如何更新已部署的项目？</div>
+            <div class="faq-a">
+                <p>修改代码后，在项目目录终端中运行：</p>
+                <div class="code-block">
+                    <div class="code-block-header">
+                        <span class="code-block-lang">Terminal</span>
+                        <button class="code-copy" onclick="copyCode(this)">复制</button>
+                    </div>
+<pre><code>vercel --prod</code></pre>
+                </div>
+                <p>Vercel 会自动检测代码变化并重新部署。通常 10~30 秒即可完成。</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">如何绑定自定义域名？</div>
+            <div class="faq-a">
+                <p>在 Vercel 控制台中：</p>
+                <div class="click-path">
+                    项目 Settings <span class="arrow">&rarr;</span> <span class="btn-name">Domains</span> <span class="arrow">&rarr;</span> 输入你的域名 <span class="arrow">&rarr;</span> 按提示配置 DNS 记录
+                </div>
+                <p>你需要有一个自己的域名（可以在阿里云、腾讯云等平台购买），然后按照 Vercel 的提示在你的域名 DNS 设置中添加 CNAME 记录。</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">Vercel 免费版有什么限制？</div>
+            <div class="faq-a">
+                <p>Vercel 免费版（Hobby Plan）的限制：</p>
+                <ul>
+                    <li>每月 100GB 流量</li>
+                    <li>无服务器函数每月 100GB-Hrs 执行时间</li>
+                    <li>每次函数执行最长 10 秒</li>
+                    <li>团队协作功能不可用</li>
+                </ul>
+                <p>对于个人使用或小规模用户来说，免费版完全足够。</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ===== Summary ===== -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-num" style="background: var(--accent-l); color: var(--accent);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <h2 class="section-title">部署完成总结</h2>
+        </div>
+
+        <p class="section-desc">恭喜你完成了全部部署！以下是你的部署信息汇总，请妥善保存。</p>
+
+        <table class="env-table">
+            <thead>
+                <tr>
+                    <th>项目</th>
+                    <th>信息</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>应用访问地址</td>
+                    <td><code>https://get-note-xxxxx.vercel.app</code></td>
+                </tr>
+                <tr>
+                    <td>Vercel 控制台</td>
+                    <td><code>https://vercel.com/dashboard</code></td>
+                </tr>
+                <tr>
+                    <td>Supabase 控制台</td>
+                    <td><code>https://supabase.com/dashboard</code></td>
+                </tr>
+                <tr>
+                    <td>智谱AI 控制台</td>
+                    <td><code>https://open.bigmodel.cn</code></td>
+                </tr>
+                <tr>
+                    <td>更新部署命令</td>
+                    <td><code>vercel --prod</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="alert alert-info">
+            <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div><strong>后续维护</strong>：当你修改了代码后，只需在项目目录运行 <code>vercel --prod</code> 即可更新线上版本。环境变量不需要重新设置。</div>
+        </div>
+    </div>
+
+    <!-- ===== Footer ===== -->
+    <div class="footer">
+        <p>我的Get笔记 - 部署指南 v1.0</p>
+        <p style="margin-top: 8px;">技术栈：Vercel + Supabase + 智谱AI</p>
+    </div>
+
+</div>
+
+<script>
+    // ===== Copy Code =====
+    function copyCode(btn) {
+        const codeBlock = btn.closest('.code-block');
+        const pre = codeBlock.querySelector('pre');
+        const text = pre.textContent || pre.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            const original = btn.textContent;
+            btn.textContent = '已复制';
+            btn.style.color = '#a6e3a1';
+            btn.style.borderColor = '#a6e3a1';
+            setTimeout(() => {
+                btn.textContent = original;
+                btn.style.color = '';
+                btn.style.borderColor = '';
+            }, 2000);
+        }).catch(() => {
+            // Fallback
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            btn.textContent = '已复制';
+            setTimeout(() => { btn.textContent = '复制'; }, 2000);
+        });
+    }
+
+    // ===== FAQ Toggle =====
+    function toggleFaq(el) {
+        const item = el.closest('.faq-item');
+        const wasOpen = item.classList.contains('open');
+        // Close all
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        // Toggle current
+        if (!wasOpen) item.classList.add('open');
+    }
+
+    // ===== Progress Bar =====
+    window.addEventListener('scroll', () => {
+        const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const progress = (scrollTop / scrollHeight) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+    });
+
+    // ===== Back to Top =====
+    const backTop = document.getElementById('backTop');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 400) {
+            backTop.classList.add('visible');
+        } else {
+            backTop.classList.remove('visible');
+        }
+    });
+    backTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ===== Smooth scroll for TOC links =====
+    document.querySelectorAll('.toc-list a').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const target = document.querySelector(link.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

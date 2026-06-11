@@ -1,0 +1,12 @@
+{
+  "name": "get-note",
+  "version": "1.0.0",
+  "description": "我的Get笔记 - 记录想法，连接思考",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  }
+}

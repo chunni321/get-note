@@ -1,0 +1,3197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的Get笔记</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-color: #fafafa;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --border-color: #f0f0f0;
+            --accent: #10b981;
+            --accent-light: #ecfdf5;
+            --accent-hover: #059669;
+            --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-hover: 0 4px 12px rgba(0,0,0,0.08);
+            --radius: 16px;
+            --radius-sm: 12px;
+            --font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* 极简容器 */
+        .app-container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 0 20px 100px;
+        }
+        
+        /* 简洁头部 */
+        .app-header {
+            padding: 32px 0 24px;
+            text-align: center;
+        }
+        
+        .app-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+        
+        .app-header .tagline {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        /* Flomo风格输入区 */
+        .quick-input {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 24px;
+            transition: box-shadow 0.2s;
+        }
+        
+        .quick-input:focus-within {
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .quick-input textarea {
+            width: 100%;
+            border: none;
+            resize: none;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: transparent;
+            outline: none;
+            min-height: 80px;
+        }
+        
+        .quick-input textarea::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .quick-input-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .input-tools {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .tool-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: var(--bg-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .tool-btn:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+        
+        .tool-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .submit-btn {
+            padding: 8px 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .submit-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+        
+        .submit-btn:disabled {
+            background: #ddd;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* 极简标签切换 */
+        .tab-nav {
+            display: flex;
+            gap: 4px;
+            background: var(--card-bg);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tab-nav::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tab-item {
+            flex: 1;
+            min-width: fit-content;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        
+        .tab-item:hover {
+            color: var(--text-secondary);
+        }
+        
+        .tab-item.active {
+            background: var(--accent);
+            color: white;
+            font-weight: 500;
+        }
+        
+        /* 内容区域 */
+        .content-area {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .tab-panel {
+            display: none;
+            padding: 24px;
+        }
+        
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 卡片列表（Flomo风格） */
+        .memo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .memo-card {
+            background: var(--bg-color);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .memo-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .memo-card .memo-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        
+        .memo-card .memo-content {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            line-height: 1.7;
+            word-break: break-word;
+        }
+        
+        .memo-card .memo-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        
+        .memo-tag {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 12px;
+        }
+        
+        .memo-card .memo-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .memo-card:hover .memo-actions {
+            opacity: 1;
+        }
+        
+        .memo-action {
+            padding: 4px 10px;
+            border: none;
+            background: var(--card-bg);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .memo-action:hover {
+            color: var(--accent);
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+        
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        /* 表单区域 */
+        .form-section {
+            margin-bottom: 24px;
+        }
+        
+        .form-section h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-section h3 .num {
+            width: 24px;
+            height: 24px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            background: var(--bg-color);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: all 0.2s;
+            background: var(--bg-color);
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .form-row .form-input {
+            flex: 1;
+        }
+        
+        /* 按钮组 */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-color);
+            color: var(--text-secondary);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+        
+        /* 输入框操作按钮 */
+        .input-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .action-btn {
+            padding: 6px 14px;
+            border: none;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        
+        .action-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+        
+        /* AI润色结果 */
+        .polish-result {
+            background: var(--accent-light);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-top: 12px;
+        }
+        
+        .polish-result h5 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .polish-result .polish-text {
+            color: var(--text-primary);
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+        
+        .polish-result .polish-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        
+        /* 提示词面板 */
+        .prompt-section {
+            margin-bottom: 20px;
+        }
+        
+        .prompt-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border: none;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .prompt-toggle:hover {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .prompt-panel {
+            display: none;
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--bg-color);
+            border-radius: var(--radius-sm);
+        }
+        
+        .prompt-panel.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .prompt-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .prompt-tag {
+            padding: 6px 14px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .prompt-tag:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-light);
+        }
+        
+        /* 文件上传 */
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 16px;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        
+        .upload-area.has-files {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        
+        .upload-area input {
+            display: none;
+        }
+        
+        .upload-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        
+        .upload-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .file-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+        
+        .file-item .remove {
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1a1a1a;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        
+        /* 弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlide 0.3s ease;
+        }
+        
+        @keyframes modalSlide {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg-color);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .modal-close:hover {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .view-field {
+            margin-bottom: 16px;
+        }
+        
+        .view-field label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--accent);
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        
+        .view-field .content {
+            background: var(--bg-color);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-primary);
+        }
+        
+        /* 分享卡片 */
+        .share-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .share-modal.show {
+            display: flex;
+        }
+        
+        .share-preview {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .share-card {
+            width: 100%;
+            min-height: 420px;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .share-card-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .share-card-inner {
+            position: relative;
+            z-index: 1;
+            padding: 32px;
+            color: white;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .share-card-date {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-bottom: 16px;
+        }
+        
+        .share-card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+        
+        .share-card-text {
+            font-size: 1rem;
+            line-height: 1.8;
+            opacity: 0.95;
+            flex: 1;
+        }
+        
+        .share-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .share-card-brand {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        
+        .share-card-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .share-card-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .btn-download {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-cancel {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        /* 付费墙 */
+        .paywall-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 4000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .paywall-modal.show {
+            display: flex;
+        }
+        
+        .paywall-content {
+            background: white;
+            border-radius: var(--radius);
+            padding: 32px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .paywall-content h2 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+        
+        .paywall-price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 20px 0;
+        }
+        
+        .paywall-price .original {
+            font-size: 1rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+        
+        .paywall-features {
+            text-align: left;
+            margin: 24px 0;
+        }
+        
+        .paywall-features li {
+            list-style: none;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .paywall-features li::before {
+            content: '✓';
+            color: var(--accent);
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .paywall-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+        
+        .paywall-note {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 12px;
+        }
+        
+        /* 早鸟体验横幅 */
+        .trial-banner {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.9rem;
+        }
+        
+        .trial-banner .trial-text {
+            flex: 1;
+        }
+        
+        .trial-banner .trial-text strong {
+            font-size: 1rem;
+        }
+        
+        .trial-banner .trial-btn {
+            padding: 8px 16px;
+            background: white;
+            color: #d97706;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        
+        .trial-banner .trial-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .trial-banner.used {
+            background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+            opacity: 0.7;
+        }
+        
+        .trial-banner.used .trial-btn {
+            background: rgba(255,255,255,0.3);
+            color: white;
+            cursor: default;
+        }
+        
+        /* 体验激活弹窗 */
+        .trial-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 4000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .trial-modal.show {
+            display: flex;
+        }
+        
+        .trial-content {
+            background: white;
+            border-radius: var(--radius);
+            padding: 32px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .trial-content h2 {
+            font-size: 1.4rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .trial-content .trial-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .trial-content .trial-info {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+        
+        .trial-content .trial-countdown {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 16px 0;
+        }
+        
+        .trial-activate-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .trial-activate-btn:hover {
+            transform: translateY(-1px);
+        }
+        
+        .trial-skip {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 12px;
+            padding: 8px;
+        }
+        
+        /* 汇总/发芽/镜像卡片 */
+        .report-card {
+            background: var(--bg-color);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .report-card h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .report-card .content {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+        
+        .report-header {
+            text-align: center;
+            padding: 32px 24px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: var(--radius);
+            color: white;
+            margin-bottom: 24px;
+        }
+        
+        .report-header h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+        
+        .report-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background: var(--bg-color);
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+        }
+        
+        .stat-item .num {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        
+        .stat-item .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        .trait-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .trait-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .trait-name {
+            width: 80px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .trait-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .trait-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        
+        .trait-score {
+            width: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-align: right;
+        }
+        
+        .word-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            padding: 16px 0;
+        }
+        
+        .word-cloud span {
+            padding: 6px 14px;
+            border-radius: 16px;
+            color: white;
+            font-size: 0.85rem;
+        }
+        
+        /* 历史记录标题 */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .section-header h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .section-header .count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 0 16px 80px;
+            }
+            
+            .tab-item {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .stat-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+        
+        /* 登录/注册弹窗 */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 5000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .auth-modal.show {
+            display: flex;
+        }
+        
+        .auth-content {
+            background: white;
+            border-radius: var(--radius);
+            padding: 32px;
+            max-width: 400px;
+            width: 100%;
+            animation: modalSlide 0.3s ease;
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        
+        .auth-header h2 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+        
+        .auth-header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .auth-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-color);
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .auth-tab.active {
+            background: var(--accent);
+            color: white;
+            font-weight: 500;
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .auth-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-family: inherit;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+        }
+        
+        .auth-btn:hover {
+            background: var(--accent-hover);
+        }
+        
+        .auth-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+        
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+        
+        .auth-guest {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-color);
+            color: var(--text-secondary);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .auth-guest:hover {
+            background: var(--border-color);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+        
+        .user-info .logout-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        /* 同步按钮 */
+        .sync-btn {
+            padding: 6px 14px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .sync-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .sync-btn.syncing {
+            opacity: 0.6;
+            cursor: wait;
+        }
+        
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 简洁头部 -->
+        <header class="app-header">
+            <h1>📒 我的Get笔记</h1>
+            <p class="tagline">记录想法，连接思考</p>
+            <div id="userSection">
+                <button class="auth-btn" style="width:auto;padding:8px 20px;margin-top:12px;font-size:0.85rem;" onclick="showAuthModal()">登录 / 注册</button>
+            </div>
+        </header>
+        
+        <!-- Flomo风格快速输入 -->
+        <div class="quick-input">
+            <div class="trial-banner" id="trialBanner">
+                <div class="trial-text">
+                    <strong>🎁 早鸟福利</strong><br>
+                    前100名用户，免费领取7天全功能体验！
+                </div>
+                <button class="trial-btn" onclick="activateTrial()">立即领取</button>
+            </div>
+            <textarea id="quickNote" placeholder="写下此刻的想法..."></textarea>
+            <div class="quick-input-footer">
+                <div class="input-tools">
+                    <button class="tool-btn" onclick="toggleQuickPrompt()" title="提示">💡</button>
+                    <button class="tool-btn" onclick="startQuickVoice()" id="quickVoiceBtn" title="语音">🎤</button>
+                    <button class="tool-btn" onclick="document.getElementById('quickFile').click()" title="附件">📎</button>
+                    <input type="file" id="quickFile" multiple accept="image/*" style="display:none" onchange="handleQuickFile(this)">
+                    <button class="tool-btn" onclick="polishText('quickNote')" title="AI润色">✨</button>
+                </div>
+                <button class="submit-btn" onclick="saveQuickNote()">发布</button>
+            </div>
+            <div class="prompt-panel" id="quickPromptPanel" style="margin-top:12px;">
+                <div class="prompt-tags">
+                    <span class="prompt-tag" onclick="insertQuickPrompt('今天学到了一个新道理：')">💡 新认知</span>
+                    <span class="prompt-tag" onclick="insertQuickPrompt('今天遇到的问题是：')">❓ 问题</span>
+                    <span class="prompt-tag" onclick="insertQuickPrompt('值得记住的一句话：')">📝 金句</span>
+                    <span class="prompt-tag" onclick="insertQuickPrompt('今天的收获是：')">✨ 收获</span>
+                    <span class="prompt-tag" onclick="insertQuickPrompt('反思：')">🔍 反思</span>
+                </div>
+            </div>
+            <div class="file-list" id="quickFileList"></div>
+        </div>
+        
+        <!-- 极简标签导航 -->
+        <nav class="tab-nav">
+            <button class="tab-item active" data-tab="timeline">📒 笔记</button>
+            <button class="tab-item" data-tab="diary">📝 日记</button>
+            <button class="tab-item" data-tab="insight">💡 一得</button>
+            <button class="tab-item" data-tab="ai">🤖 AI</button>
+            <button class="tab-item" data-tab="quote">📖 金句</button>
+            <button class="tab-item" data-tab="discover">🔮 发现</button>
+        </nav>
+        
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <!-- 笔记时间线 -->
+            <div class="tab-panel active" id="timeline">
+                <div id="timelineContent"></div>
+            </div>
+            
+            <!-- 日记模块 -->
+            <div class="tab-panel" id="diary">
+                <div class="prompt-section">
+                    <button class="prompt-toggle" onclick="togglePanel('diaryPrompts')">
+                        💡 不知道写什么？
+                    </button>
+                    <div class="prompt-panel" id="diaryPrompts">
+                        <div class="prompt-tags">
+                            <span class="prompt-tag" onclick="insertDiaryPrompt(1, '印象深刻的事')">印象深刻的事</span>
+                            <span class="prompt-tag" onclick="insertDiaryPrompt(1, '遇到的挑战')">遇到的挑战</span>
+                            <span class="prompt-tag" onclick="insertDiaryPrompt(2, '这件事让我感觉')">情绪分析</span>
+                            <span class="prompt-tag" onclick="insertDiaryPrompt(3, '下次我会')">改进计划</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3><span class="num">1</span>发生了什么？</h3>
+                    <textarea class="form-textarea" id="diaryQ1" placeholder="客观描述今天发生的事..."></textarea>
+                    <div class="input-actions">
+                        <button class="action-btn" onclick="polishText('diaryQ1')">✨ AI润色</button>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3><span class="num">2</span>你的感受？</h3>
+                    <textarea class="form-textarea" id="diaryQ2" placeholder="这件事带给你什么情绪？"></textarea>
+                    <div class="input-actions">
+                        <button class="action-btn" onclick="polishText('diaryQ2')">✨ AI润色</button>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3><span class="num">3</span>如何改进？</h3>
+                    <textarea class="form-textarea" id="diaryQ3" placeholder="下次遇到类似情况，你会怎么做？"></textarea>
+                    <div class="input-actions">
+                        <button class="action-btn" onclick="polishText('diaryQ3')">✨ AI润色</button>
+                    </div>
+                </div>
+                
+                <div class="upload-area" onclick="document.getElementById('diaryFiles').click()">
+                    <div class="upload-icon">📷</div>
+                    <div class="upload-text">添加照片或截图</div>
+                    <input type="file" id="diaryFiles" multiple accept="image/*" style="display:none" onchange="handleDiaryFile(this)">
+                    <div class="file-list" id="diaryFileList"></div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="saveDiary()">保存日记</button>
+                    <button class="btn btn-secondary" onclick="clearDiary()">清空</button>
+                </div>
+                
+                <div class="section-header" style="margin-top:32px;">
+                    <h4>📚 历史日记</h4>
+                    <span class="count" id="diaryCount">0 条</span>
+                </div>
+                <div id="diaryHistory"></div>
+            </div>
+            
+            <!-- 每日一得模块 -->
+            <div class="tab-panel" id="insight">
+                <div class="prompt-section">
+                    <button class="prompt-toggle" onclick="togglePanel('insightPrompts')">
+                        💡 不知道写什么？
+                    </button>
+                    <div class="prompt-panel" id="insightPrompts">
+                        <div class="prompt-tags">
+                            <span class="prompt-tag" onclick="insertInsightPrompt('今天学到的新知识点')">新知识点</span>
+                            <span class="prompt-tag" onclick="insertInsightPrompt('今天明白的道理')">人生道理</span>
+                            <span class="prompt-tag" onclick="insertInsightPrompt('今天掌握的新技能')">新技能</span>
+                            <span class="prompt-tag" onclick="insertInsightPrompt('今天对某事的新认识')">新认识</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3>💡 今天学到了什么？</h3>
+                    <textarea class="form-textarea" id="insightContent" placeholder="写下今天的收获、感悟或学到的东西..." style="min-height:120px;"></textarea>
+                    <div class="input-actions">
+                        <button class="action-btn" onclick="polishText('insightContent')">✨ AI润色</button>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3>🎯 如何应用？</h3>
+                    <textarea class="form-textarea" id="insightApply" placeholder="这个收获可以在什么场景下应用？"></textarea>
+                    <div class="input-actions">
+                        <button class="action-btn" onclick="polishText('insightApply')">✨ AI润色</button>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="saveInsight()">保存收获</button>
+                    <button class="btn btn-secondary" onclick="clearInsight()">清空</button>
+                </div>
+                
+                <div class="section-header" style="margin-top:32px;">
+                    <h4>📚 历史收获</h4>
+                    <span class="count" id="insightCount">0 条</span>
+                </div>
+                <div id="insightHistory"></div>
+            </div>
+            
+            <!-- AI记录模块 -->
+            <div class="tab-panel" id="ai">
+                <div class="form-row" style="margin-bottom:16px;">
+                    <input type="text" class="form-input" id="aiTool" placeholder="使用的AI工具">
+                    <input type="text" class="form-input" id="aiPurpose" placeholder="使用目的">
+                </div>
+                
+                <div class="upload-area" onclick="document.getElementById('aiFiles').click()">
+                    <div class="upload-icon">📷</div>
+                    <div class="upload-text">上传AI对话截图</div>
+                    <input type="file" id="aiFiles" multiple accept="image/*" style="display:none" onchange="handleAIFile(this)">
+                    <div class="file-list" id="aiFileList"></div>
+                </div>
+                
+                <div class="form-section">
+                    <h3>📝 提示词/指令</h3>
+                    <textarea class="form-textarea" id="aiPrompt" placeholder="你输入了什么？"></textarea>
+                    <div class="input-actions">
+                        <button class="action-btn" onclick="polishText('aiPrompt')">✨ AI润色</button>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h3>✨ AI回答/结果</h3>
+                    <textarea class="form-textarea" id="aiResult" placeholder="AI返回了什么？"></textarea>
+                </div>
+                
+                <div class="form-section">
+                    <h3>💭 你的反思</h3>
+                    <textarea class="form-textarea" id="aiReflection" placeholder="这个回答有帮助吗？学到了什么？"></textarea>
+                    <div class="input-actions">
+                        <button class="action-btn" onclick="polishText('aiReflection')">✨ AI润色</button>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="saveAI()">保存记录</button>
+                    <button class="btn btn-secondary" onclick="clearAI()">清空</button>
+                </div>
+                
+                <div class="section-header" style="margin-top:32px;">
+                    <h4>📚 AI使用历史</h4>
+                    <span class="count" id="aiCount">0 条</span>
+                </div>
+                <div id="aiHistory"></div>
+            </div>
+            
+            <!-- 每日金句模块 -->
+            <div class="tab-panel" id="quote">
+                <div class="form-section">
+                    <h3>📖 今天想记住的话</h3>
+                    <textarea class="form-textarea" id="quoteContent" placeholder="写下今天看到或想到的那句话..." style="min-height:100px;"></textarea>
+                </div>
+                
+                <div class="form-section">
+                    <h3>📚 出处（可选）</h3>
+                    <input type="text" class="form-input" id="quoteSource" placeholder="这句话出自哪里？">
+                </div>
+                
+                <div class="form-section">
+                    <h3>💝 为什么喜欢？</h3>
+                    <textarea class="form-textarea" id="quoteReason" placeholder="这句话为什么打动你？"></textarea>
+                    <div class="input-actions">
+                        <button class="action-btn" onclick="polishText('quoteReason')">✨ AI润色</button>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="saveQuote()">保存金句</button>
+                    <button class="btn btn-secondary" onclick="clearQuote()">清空</button>
+                </div>
+                
+                <div class="section-header" style="margin-top:32px;">
+                    <h4>📚 历史金句</h4>
+                    <span class="count" id="quoteCount">0 条</span>
+                </div>
+                <div id="quoteHistory"></div>
+            </div>
+            
+            <!-- 发现模块（汇总/发芽/镜像） -->
+            <div class="tab-panel" id="discover">
+                <div class="report-header">
+                    <h3>🔮 发现你的知识网络</h3>
+                    <p>让记录生长出新的洞察</p>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="generateSummary()">📊 智能汇总</button>
+                    <button class="btn btn-primary" onclick="generateSprout()">🌱 笔记发芽</button>
+                </div>
+                
+                <div class="btn-group" style="margin-top:12px;">
+                    <button class="btn btn-primary" onclick="generateMirror()">👤 你眼中的我</button>
+                </div>
+                
+                <div id="discoverResult" style="margin-top:24px;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+    
+    <!-- 查看弹窗 -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="viewModalTitle">查看详情</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="viewModalBody"></div>
+        </div>
+    </div>
+    
+    <!-- 分享弹窗 -->
+    <div class="share-modal" id="shareModal">
+        <div class="share-preview">
+            <div id="shareCardTarget"></div>
+            <div class="share-card-actions">
+                <button class="btn-download" onclick="downloadShareCard()">💾 保存到相册</button>
+                <button class="btn-cancel" onclick="closeShareModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 付费弹窗 -->
+    <div class="paywall-modal" id="paywallModal">
+        <div class="paywall-content">
+            <h2>🚀 升级专业版</h2>
+            <div class="paywall-price">
+                <span class="original">¥99</span>
+                <div>¥19.9/年</div>
+            </div>
+            <ul class="paywall-features">
+                <li>无限记录次数</li>
+                <li>高级AI润色功能</li>
+                <li>笔记发芽分析</li>
+                <li>个人画像洞察</li>
+                <li>高清分享卡片</li>
+            </ul>
+            <button class="paywall-btn" onclick="unlockPro()">立即解锁</button>
+            <p class="paywall-note">永久版 ¥99，一次购买永久使用</p>
+        </div>
+    </div>
+    
+    <!-- 早鸟体验弹窗 -->
+    <div class="trial-modal" id="trialModal">
+        <div class="trial-content">
+            <div class="trial-badge">🎁 早鸟福利</div>
+            <h2>恭喜你！领取成功</h2>
+            <div class="trial-info">
+                你已获得 <strong>7天全功能免费体验</strong><br>
+                所有专业功能已解锁，尽情体验吧！
+            </div>
+            <div class="trial-countdown" id="trialCountdown">7天</div>
+            <div class="trial-info" style="font-size:0.85rem;color:#999;">
+                体验到期后可选择升级专业版继续使用
+            </div>
+            <button class="trial-activate-btn" onclick="closeTrialModal()">开始体验</button>
+            <button class="trial-skip" onclick="closeTrialModal()">稍后再说</button>
+        </div>
+    </div>
+    
+    <!-- 登录/注册弹窗 -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-content">
+            <div class="auth-header">
+                <h2>📒 我的Get笔记</h2>
+                <p>登录后数据可云端同步，换设备不丢失</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">登录</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">注册</button>
+            </div>
+            
+            <form class="auth-form active" id="loginForm">
+                <input type="email" class="auth-input" id="loginEmail" placeholder="邮箱" required>
+                <input type="password" class="auth-input" id="loginPassword" placeholder="密码" required>
+                <button type="button" class="auth-btn" onclick="handleLogin()">登录</button>
+            </form>
+            
+            <form class="auth-form" id="registerForm">
+                <input type="email" class="auth-input" id="registerEmail" placeholder="邮箱" required>
+                <input type="password" class="auth-input" id="registerPassword" placeholder="密码（至少6位）" required>
+                <input type="password" class="auth-input" id="registerPasswordConfirm" placeholder="确认密码" required>
+                <button type="button" class="auth-btn" onclick="handleRegister()">注册</button>
+            </form>
+            
+            <div class="auth-divider">或</div>
+            
+            <button class="auth-guest" onclick="closeAuthModal()">暂不登录，先体验</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== 基础配置 ==========
+        const STORAGE_KEYS = {
+            diaries: 'getNoteDiaries',
+            insights: 'getNoteInsights',
+            aiRecords: 'getNoteAIRecords',
+            quotes: 'getNoteQuotes',
+            timeline: 'getNoteTimeline',
+            paid: 'getNotePaid',
+            count: 'getNoteRecordCount'
+        };
+        
+        let isPaid = localStorage.getItem(STORAGE_KEYS.paid) === 'true';
+        let recordCount = parseInt(localStorage.getItem(STORAGE_KEYS.count) || '0');
+        const FREE_LIMIT = 30;
+        let quickFiles = [];
+        let diaryFiles = [];
+        
+        // ========== 早鸟体验功能 ==========
+        const TRIAL_KEY = 'getNoteTrial';
+        const TRIAL_DURATION = 7 * 24 * 60 * 60 * 1000; // 7天
+        const MAX_TRIAL_USERS = 100;
+        
+        function getTrialSlotsUsed() {
+            return parseInt(localStorage.getItem('getNoteTrialSlots') || '0');
+        }
+        
+        function isTrialActive() {
+            const trialData = localStorage.getItem(TRIAL_KEY);
+            if (!trialData) return false;
+            const trial = JSON.parse(trialData);
+            return Date.now() - trial.startDate < TRIAL_DURATION;
+        }
+        
+        function getTrialDaysLeft() {
+            const trialData = localStorage.getItem(TRIAL_KEY);
+            if (!trialData) return 0;
+            const trial = JSON.parse(trialData);
+            const remaining = TRIAL_DURATION - (Date.now() - trial.startDate);
+            return Math.max(0, Math.ceil(remaining / (24 * 60 * 60 * 1000)));
+        }
+        
+        function activateTrial() {
+            // 检查是否已经领取过
+            if (isTrialActive()) {
+                showToast('你已经领取过了，还有' + getTrialDaysLeft() + '天体验期');
+                return;
+            }
+            
+            // 检查名额
+            const slotsUsed = getTrialSlotsUsed();
+            if (slotsUsed >= MAX_TRIAL_USERS) {
+                showToast('抱歉，100个早鸟名额已领完');
+                return;
+            }
+            
+            // 激活体验
+            localStorage.setItem(TRIAL_KEY, JSON.stringify({
+                startDate: Date.now(),
+                activated: true
+            }));
+            
+            // 增加名额计数
+            localStorage.setItem('getNoteTrialSlots', (slotsUsed + 1).toString());
+            
+            // 解锁功能
+            isPaid = true;
+            
+            // 显示成功弹窗
+            document.getElementById('trialModal').classList.add('show');
+            
+            // 更新横幅状态
+            updateTrialBanner();
+        }
+        
+        function closeTrialModal() {
+            document.getElementById('trialModal').classList.remove('show');
+        }
+        
+        function updateTrialBanner() {
+            const banner = document.getElementById('trialBanner');
+            if (!banner) return;
+            
+            if (isTrialActive()) {
+                const daysLeft = getTrialDaysLeft();
+                banner.classList.add('used');
+                banner.innerHTML = `
+                    <div class="trial-text">
+                        <strong>✨ 体验期中</strong><br>
+                        剩余 ${daysLeft} 天全功能体验
+                    </div>
+                    <button class="trial-btn" onclick="showPaywall()">升级专业版</button>
+                `;
+            } else if (getTrialSlotsUsed() >= MAX_TRIAL_USERS) {
+                banner.classList.add('used');
+                banner.innerHTML = `
+                    <div class="trial-text">
+                        <strong>🎁 早鸟名额已满</strong><br>
+                        前100名免费体验已全部领取
+                    </div>
+                `;
+            }
+        }
+        
+        function checkTrialExpiry() {
+            if (isTrialActive()) {
+                updateTrialBanner();
+                // 体验到期自动关闭
+                const trialData = JSON.parse(localStorage.getItem(TRIAL_KEY));
+                const endTime = trialData.startDate + TRIAL_DURATION;
+                const remaining = endTime - Date.now();
+                if (remaining > 0 && remaining < 24 * 60 * 60 * 1000) {
+                    // 最后24小时提醒
+                    setTimeout(() => {
+                        isPaid = false;
+                        showToast('体验期即将结束，升级专业版继续使用');
+                        updateTrialBanner();
+                    }, remaining);
+                }
+            }
+        }
+        
+        // ========== 用户认证系统 ==========
+        let currentUser = null;
+        let authToken = localStorage.getItem('getNoteAuthToken');
+        
+        function showAuthModal() {
+            document.getElementById('authModal').classList.add('show');
+        }
+        
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.remove('show');
+        }
+        
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelectorAll('.auth-tab')[0].classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+        }
+        
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                showToast('请填写邮箱和密码');
+                return;
+            }
+            
+            const btn = document.querySelector('#loginForm .auth-btn');
+            btn.disabled = true;
+            btn.textContent = '登录中...';
+            
+            try {
+                const response = await fetch('/api/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'login', email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    authToken = data.session.access_token;
+                    currentUser = data.user;
+                    localStorage.setItem('getNoteAuthToken', authToken);
+                    updateUserUI();
+                    closeAuthModal();
+                    showToast('登录成功');
+                    // 同步云端数据到本地
+                    await syncFromCloud();
+                } else {
+                    showToast(data.error || '登录失败');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showToast('登录失败，请检查网络');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '登录';
+            }
+        }
+        
+        async function handleRegister() {
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirm = document.getElementById('registerPasswordConfirm').value;
+            
+            if (!email || !password) {
+                showToast('请填写邮箱和密码');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showToast('密码至少6位');
+                return;
+            }
+            
+            if (password !== confirm) {
+                showToast('两次密码不一致');
+                return;
+            }
+            
+            const btn = document.querySelector('#registerForm .auth-btn');
+            btn.disabled = true;
+            btn.textContent = '注册中...';
+            
+            try {
+                const response = await fetch('/api/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'register', email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    authToken = data.session.access_token;
+                    currentUser = data.user;
+                    localStorage.setItem('getNoteAuthToken', authToken);
+                    updateUserUI();
+                    closeAuthModal();
+                    showToast('注册成功');
+                    // 上传本地数据到云端
+                    await syncToCloud();
+                } else {
+                    showToast(data.error || '注册失败');
+                }
+            } catch (error) {
+                console.error('Register error:', error);
+                showToast('注册失败，请检查网络');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '注册';
+            }
+        }
+        
+        function handleLogout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('getNoteAuthToken');
+            updateUserUI();
+            showToast('已退出登录');
+        }
+        
+        function updateUserUI() {
+            const userSection = document.getElementById('userSection');
+            if (authToken) {
+                userSection.innerHTML = `
+                    <div class="user-info">
+                        <span>👤 已登录</span>
+                        <button class="sync-btn" onclick="syncToCloud()" id="syncBtn">☁️ 同步</button>
+                        <button class="logout-btn" onclick="handleLogout()">退出</button>
+                    </div>
+                `;
+            } else {
+                userSection.innerHTML = `
+                    <button class="auth-btn" style="width:auto;padding:8px 20px;margin-top:12px;font-size:0.85rem;" onclick="showAuthModal()">登录 / 注册</button>
+                `;
+            }
+        }
+        
+        async function syncToCloud() {
+            if (!authToken) {
+                showToast('请先登录');
+                showAuthModal();
+                return;
+            }
+            
+            const syncBtn = document.getElementById('syncBtn');
+            if (syncBtn) {
+                syncBtn.classList.add('syncing');
+                syncBtn.textContent = '同步中...';
+            }
+            
+            try {
+                const localData = {
+                    diaries: getData('diaries'),
+                    insights: getData('insights'),
+                    ai_records: getData('aiRecords'),
+                    quotes: getData('quotes'),
+                    timeline: getData('timeline')
+                };
+                
+                const response = await fetch('/api/sync', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ action: 'upload', localData })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('数据已同步到云端');
+                } else {
+                    showToast('同步失败：' + (data.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Sync error:', error);
+                showToast('同步失败，请检查网络');
+            } finally {
+                if (syncBtn) {
+                    syncBtn.classList.remove('syncing');
+                    syncBtn.textContent = '☁️ 同步';
+                }
+            }
+        }
+        
+        async function syncFromCloud() {
+            if (!authToken) return;
+            
+            try {
+                const response = await fetch('/api/sync', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ action: 'download' })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    // 合并云端数据到本地
+                    const cloudData = data.data;
+                    
+                    if (cloudData.diaries?.length > 0) {
+                        const localDiaries = getData('diaries');
+                        const merged = [...cloudData.diaries, ...localDiaries];
+                        // 去重
+                        const unique = merged.filter((v, i, a) => a.findIndex(t => t.id === v.id) === i);
+                        setData('diaries', unique);
+                    }
+                    
+                    if (cloudData.insights?.length > 0) {
+                        const localInsights = getData('insights');
+                        const merged = [...cloudData.insights, ...localInsights];
+                        const unique = merged.filter((v, i, a) => a.findIndex(t => t.id === v.id) === i);
+                        setData('insights', unique);
+                    }
+                    
+                    if (cloudData.ai_records?.length > 0) {
+                        const localAI = getData('aiRecords');
+                        const merged = [...cloudData.ai_records, ...localAI];
+                        const unique = merged.filter((v, i, a) => a.findIndex(t => t.id === v.id) === i);
+                        setData('aiRecords', unique);
+                    }
+                    
+                    if (cloudData.quotes?.length > 0) {
+                        const localQuotes = getData('quotes');
+                        const merged = [...cloudData.quotes, ...localQuotes];
+                        const unique = merged.filter((v, i, a) => a.findIndex(t => t.id === v.id) === i);
+                        setData('quotes', unique);
+                    }
+                    
+                    if (cloudData.timeline?.length > 0) {
+                        const localTimeline = getData('timeline');
+                        const merged = [...cloudData.timeline, ...localTimeline];
+                        const unique = merged.filter((v, i, a) => a.findIndex(t => t.id === v.id) === i);
+                        setData('timeline', unique);
+                    }
+                    
+                    // 刷新界面
+                    renderTimeline();
+                    renderDiaryHistory();
+                    renderInsightHistory();
+                    renderAIHistory();
+                    renderQuoteHistory();
+                    
+                    showToast('云端数据已同步到本地');
+                }
+            } catch (error) {
+                console.error('Download error:', error);
+                showToast('同步云端数据失败');
+            }
+        }
+        
+        // ========== 工具函数 ==========
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        
+        function getData(key) {
+            const data = localStorage.getItem(STORAGE_KEYS[key]);
+            return data ? JSON.parse(data) : [];
+        }
+        
+        function setData(key, data) {
+            localStorage.setItem(STORAGE_KEYS[key], JSON.stringify(data));
+        }
+        
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+        
+        function formatDate(date) {
+            const d = new Date(date);
+            const now = new Date();
+            const diff = now - d;
+            
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+            if (diff < 172800000) return '昨天';
+            
+            return d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+        }
+        
+        // ========== 标签切换 ==========
+        document.querySelectorAll('.tab-item').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+                
+                if (tab.dataset.tab === 'timeline') renderTimeline();
+            });
+        });
+        
+        // ========== 面板切换 ==========
+        function togglePanel(id) {
+            const panel = document.getElementById(id);
+            panel.classList.toggle('show');
+        }
+        
+        function toggleQuickPrompt() {
+            document.getElementById('quickPromptPanel').classList.toggle('show');
+        }
+        
+        // ========== 快速笔记 ==========
+        function insertQuickPrompt(text) {
+            const textarea = document.getElementById('quickNote');
+            textarea.value = textarea.value + (textarea.value ? ' ' : '') + text;
+            textarea.focus();
+            document.getElementById('quickPromptPanel').classList.remove('show');
+        }
+        
+        function handleQuickFile(input) {
+            quickFiles = Array.from(input.files);
+            const list = document.getElementById('quickFileList');
+            list.innerHTML = quickFiles.map((f, i) => 
+                `<span class="file-item">📎 ${f.name.substring(0, 15)}... <span class="remove" onclick="removeQuickFile(${i})">×</span></span>`
+            ).join('');
+        }
+        
+        function removeQuickFile(index) {
+            quickFiles.splice(index, 1);
+            handleQuickFile({ files: quickFiles });
+        }
+        
+        function saveQuickNote() {
+            const content = document.getElementById('quickNote').value.trim();
+            if (!content) {
+                showToast('请输入内容');
+                return;
+            }
+            
+            const note = {
+                id: generateId(),
+                content: content,
+                date: new Date().toISOString(),
+                files: quickFiles.map(f => f.name)
+            };
+            
+            const timeline = getData('timeline');
+            timeline.unshift(note);
+            setData('timeline', timeline);
+            
+            recordCount++;
+            localStorage.setItem(STORAGE_KEYS.count, recordCount);
+            
+            document.getElementById('quickNote').value = '';
+            quickFiles = [];
+            document.getElementById('quickFileList').innerHTML = '';
+            document.getElementById('quickPromptPanel').classList.remove('show');
+            
+            showToast('已保存到笔记');
+            renderTimeline();
+        }
+        
+        function renderTimeline() {
+            const timeline = getData('timeline');
+            const container = document.getElementById('timelineContent');
+            
+            if (timeline.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <p class="empty-text">还没有笔记<br>写下你的第一条想法吧</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `<div class="memo-list">` + 
+                timeline.map(item => `
+                    <div class="memo-card" onclick="viewTimeline('${item.id}')">
+                        <div class="memo-date">${formatDate(item.date)}</div>
+                        <div class="memo-content">${item.content}</div>
+                        ${item.files && item.files.length ? `<div class="memo-tags">${item.files.map(f => '<span class="memo-tag">📎</span>').join('')}</div>` : ''}
+                        <div class="memo-actions">
+                            <button class="memo-action" onclick="event.stopPropagation(); shareTimeline('${item.id}')">📤 分享</button>
+                            <button class="memo-action" onclick="event.stopPropagation(); deleteTimeline('${item.id}')">🗑️ 删除</button>
+                        </div>
+                    </div>
+                `).join('') + '</div>';
+        }
+        
+        function viewTimeline(id) {
+            const timeline = getData('timeline');
+            const item = timeline.find(t => t.id === id);
+            if (!item) return;
+            
+            document.getElementById('viewModalTitle').textContent = '笔记详情';
+            document.getElementById('viewModalBody').innerHTML = `
+                <div class="view-field"><label>内容</label><div class="content">${item.content}</div></div>
+                <div class="view-field"><label>时间</label><div class="content">${new Date(item.date).toLocaleString('zh-CN')}</div></div>
+            `;
+            document.getElementById('viewModal').classList.add('show');
+        }
+        
+        function shareTimeline(id) {
+            const timeline = getData('timeline');
+            const item = timeline.find(t => t.id === id);
+            if (!item) return;
+            
+            const date = new Date(item.date).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' });
+            const html = `
+                <div class="share-card" id="shareCardElement">
+                    <div class="share-card-bg"></div>
+                    <div class="share-card-inner">
+                        <div class="share-card-date">${date}</div>
+                        <div class="share-card-text">${item.content.substring(0, 200)}${item.content.length > 200 ? '...' : ''}</div>
+                        <div class="share-card-footer">
+                            <div class="share-card-brand">我的Get笔记</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('shareCardTarget').innerHTML = html;
+            document.getElementById('shareModal').classList.add('show');
+        }
+        
+        function deleteTimeline(id) {
+            if (!confirm('确定删除这条笔记？')) return;
+            let timeline = getData('timeline');
+            timeline = timeline.filter(t => t.id !== id);
+            setData('timeline', timeline);
+            showToast('已删除');
+            renderTimeline();
+        }
+        
+        function closeModal() {
+            document.getElementById('viewModal').classList.remove('show');
+        }
+        
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('show');
+        }
+        
+        function downloadShareCard() {
+            const card = document.getElementById('shareCardElement');
+            if (!card) return;
+            
+            html2canvas(card, { scale: 2, backgroundColor: null }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = '我的Get笔记_' + new Date().toLocaleDateString('zh-CN') + '.png';
+                link.href = canvas.toDataURL();
+                link.click();
+                showToast('已保存到相册');
+            });
+        }
+        
+        // ========== 日记模块 ==========
+        function insertDiaryPrompt(num, text) {
+            document.getElementById('diaryQ' + num).value = text;
+            document.getElementById('diaryPrompts').classList.remove('show');
+        }
+        
+        function handleDiaryFile(input) {
+            diaryFiles = Array.from(input.files);
+            const list = document.getElementById('diaryFileList');
+            if (diaryFiles.length) {
+                document.getElementById('diaryFiles').parentElement.classList.add('has-files');
+                list.innerHTML = diaryFiles.map((f, i) => 
+                    `<span class="file-item">📎 ${f.name.substring(0, 15)} <span class="remove" onclick="event.stopPropagation(); removeDiaryFile(${i})">×</span></span>`
+                ).join('');
+            } else {
+                document.getElementById('diaryFiles').parentElement.classList.remove('has-files');
+                list.innerHTML = '';
+            }
+        }
+        
+        function removeDiaryFile(index) {
+            diaryFiles.splice(index, 1);
+            handleDiaryFile({ files: diaryFiles });
+        }
+        
+        function saveDiary() {
+            const q1 = document.getElementById('diaryQ1').value.trim();
+            const q2 = document.getElementById('diaryQ2').value.trim();
+            const q3 = document.getElementById('diaryQ3').value.trim();
+            
+            if (!q1 && !q2 && !q3) {
+                showToast('请填写日记内容');
+                return;
+            }
+            
+            const diary = {
+                id: generateId(),
+                q1, q2, q3,
+                files: diaryFiles.map(f => f.name),
+                date: new Date().toISOString()
+            };
+            
+            const diaries = getData('diaries');
+            diaries.unshift(diary);
+            setData('diaries', diaries);
+            
+            recordCount++;
+            localStorage.setItem(STORAGE_KEYS.count, recordCount);
+            
+            clearDiary();
+            showToast('日记已保存');
+            renderDiaryHistory();
+        }
+        
+        function clearDiary() {
+            document.getElementById('diaryQ1').value = '';
+            document.getElementById('diaryQ2').value = '';
+            document.getElementById('diaryQ3').value = '';
+            diaryFiles = [];
+            document.getElementById('diaryFileList').innerHTML = '';
+            document.getElementById('diaryFiles').parentElement.classList.remove('has-files');
+            document.getElementById('diaryPrompts').classList.remove('show');
+        }
+        
+        function renderDiaryHistory() {
+            const diaries = getData('diaries');
+            document.getElementById('diaryCount').textContent = diaries.length + ' 条';
+            const container = document.getElementById('diaryHistory');
+            
+            if (diaries.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><p class="empty-text">还没有日记</p></div>';
+                return;
+            }
+            
+            container.innerHTML = `<div class="memo-list">` +
+                diaries.map(d => `
+                    <div class="memo-card">
+                        <div class="memo-date">${formatDate(d.date)}</div>
+                        <div class="memo-content">${d.q1 || d.q2 || d.q3}</div>
+                        <div class="memo-actions">
+                            <button class="memo-action" onclick="viewDiary('${d.id}')">查看</button>
+                            <button class="memo-action" onclick="shareDiary('${d.id}')">📤 分享</button>
+                            <button class="memo-action" onclick="deleteDiary('${d.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `).join('') + '</div>';
+        }
+        
+        function viewDiary(id) {
+            const diaries = getData('diaries');
+            const d = diaries.find(x => x.id === id);
+            if (!d) return;
+            
+            document.getElementById('viewModalTitle').textContent = '日记详情';
+            document.getElementById('viewModalBody').innerHTML = `
+                ${d.q1 ? `<div class="view-field"><label>发生了什么</label><div class="content">${d.q1}</div></div>` : ''}
+                ${d.q2 ? `<div class="view-field"><label>感受</label><div class="content">${d.q2}</div></div>` : ''}
+                ${d.q3 ? `<div class="view-field"><label>改进</label><div class="content">${d.q3}</div></div>` : ''}
+                <div class="view-field"><label>时间</label><div class="content">${new Date(d.date).toLocaleString('zh-CN')}</div></div>
+            `;
+            document.getElementById('viewModal').classList.add('show');
+        }
+        
+        function shareDiary(id) {
+            const diaries = getData('diaries');
+            const d = diaries.find(x => x.id === id);
+            if (!d) return;
+            
+            const date = new Date(d.date).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' });
+            const content = d.q1 || d.q2 || '';
+            
+            document.getElementById('shareCardTarget').innerHTML = `
+                <div class="share-card" id="shareCardElement">
+                    <div class="share-card-bg"></div>
+                    <div class="share-card-inner">
+                        <div class="share-card-date">${date} · 日记</div>
+                        <div class="share-card-title">今日记录</div>
+                        <div class="share-card-text">${content.substring(0, 150)}${content.length > 150 ? '...' : ''}</div>
+                        <div class="share-card-footer"><div class="share-card-brand">我的Get笔记</div></div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('shareModal').classList.add('show');
+        }
+        
+        function deleteDiary(id) {
+            if (!confirm('确定删除？')) return;
+            let diaries = getData('diaries');
+            diaries = diaries.filter(d => d.id !== id);
+            setData('diaries', diaries);
+            showToast('已删除');
+            renderDiaryHistory();
+        }
+        
+        // ========== 每日一得 ==========
+        function insertInsightPrompt(text) {
+            document.getElementById('insightContent').value = text;
+            document.getElementById('insightPrompts').classList.remove('show');
+        }
+        
+        function saveInsight() {
+            const content = document.getElementById('insightContent').value.trim();
+            const apply = document.getElementById('insightApply').value.trim();
+            
+            if (!content) {
+                showToast('请填写收获内容');
+                return;
+            }
+            
+            const insight = {
+                id: generateId(),
+                content,
+                apply,
+                date: new Date().toISOString()
+            };
+            
+            const insights = getData('insights');
+            insights.unshift(insight);
+            setData('insights', insights);
+            
+            recordCount++;
+            localStorage.setItem(STORAGE_KEYS.count, recordCount);
+            
+            clearInsight();
+            showToast('收获已保存');
+            renderInsightHistory();
+        }
+        
+        function clearInsight() {
+            document.getElementById('insightContent').value = '';
+            document.getElementById('insightApply').value = '';
+            document.getElementById('insightPrompts').classList.remove('show');
+        }
+        
+        function renderInsightHistory() {
+            const insights = getData('insights');
+            document.getElementById('insightCount').textContent = insights.length + ' 条';
+            const container = document.getElementById('insightHistory');
+            
+            if (insights.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">💡</div><p class="empty-text">还没有收获</p></div>';
+                return;
+            }
+            
+            container.innerHTML = `<div class="memo-list">` +
+                insights.map(i => `
+                    <div class="memo-card">
+                        <div class="memo-date">${formatDate(i.date)}</div>
+                        <div class="memo-content">${i.content}</div>
+                        <div class="memo-actions">
+                            <button class="memo-action" onclick="viewInsight('${i.id}')">查看</button>
+                            <button class="memo-action" onclick="shareInsight('${i.id}')">📤</button>
+                            <button class="memo-action" onclick="deleteInsight('${i.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `).join('') + '</div>';
+        }
+        
+        function viewInsight(id) {
+            const insights = getData('insights');
+            const i = insights.find(x => x.id === id);
+            if (!i) return;
+            
+            document.getElementById('viewModalTitle').textContent = '每日一得';
+            document.getElementById('viewModalBody').innerHTML = `
+                ${i.content ? `<div class="view-field"><label>收获</label><div class="content">${i.content}</div></div>` : ''}
+                ${i.apply ? `<div class="view-field"><label>应用</label><div class="content">${i.apply}</div></div>` : ''}
+                <div class="view-field"><label>时间</label><div class="content">${new Date(i.date).toLocaleString('zh-CN')}</div></div>
+            `;
+            document.getElementById('viewModal').classList.add('show');
+        }
+        
+        function shareInsight(id) {
+            const insights = getData('insights');
+            const i = insights.find(x => x.id === id);
+            if (!i) return;
+            
+            const date = new Date(i.date).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' });
+            
+            document.getElementById('shareCardTarget').innerHTML = `
+                <div class="share-card" id="shareCardElement">
+                    <div class="share-card-bg"></div>
+                    <div class="share-card-inner">
+                        <div class="share-card-date">${date}</div>
+                        <div class="share-card-title">💡 今日一得</div>
+                        <div class="share-card-text">${i.content.substring(0, 120)}${i.content.length > 120 ? '...' : ''}</div>
+                        <div class="share-card-footer"><div class="share-card-brand">我的Get笔记</div></div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('shareModal').classList.add('show');
+        }
+        
+        function deleteInsight(id) {
+            if (!confirm('确定删除？')) return;
+            let insights = getData('insights');
+            insights = insights.filter(i => i.id !== id);
+            setData('insights', insights);
+            showToast('已删除');
+            renderInsightHistory();
+        }
+        
+        // ========== AI记录 ==========
+        function saveAI() {
+            const tool = document.getElementById('aiTool').value.trim();
+            const purpose = document.getElementById('aiPurpose').value.trim();
+            const prompt = document.getElementById('aiPrompt').value.trim();
+            const result = document.getElementById('aiResult').value.trim();
+            const reflection = document.getElementById('aiReflection').value.trim();
+            
+            if (!prompt) {
+                showToast('请填写提示词');
+                return;
+            }
+            
+            const record = {
+                id: generateId(),
+                tool, purpose, prompt, result, reflection,
+                date: new Date().toISOString()
+            };
+            
+            const records = getData('aiRecords');
+            records.unshift(record);
+            setData('aiRecords', records);
+            
+            recordCount++;
+            localStorage.setItem(STORAGE_KEYS.count, recordCount);
+            
+            clearAI();
+            showToast('AI记录已保存');
+            renderAIHistory();
+        }
+        
+        function clearAI() {
+            document.getElementById('aiTool').value = '';
+            document.getElementById('aiPurpose').value = '';
+            document.getElementById('aiPrompt').value = '';
+            document.getElementById('aiResult').value = '';
+            document.getElementById('aiReflection').value = '';
+        }
+        
+        function renderAIHistory() {
+            const records = getData('aiRecords');
+            document.getElementById('aiCount').textContent = records.length + ' 条';
+            const container = document.getElementById('aiHistory');
+            
+            if (records.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">🤖</div><p class="empty-text">还没有AI记录</p></div>';
+                return;
+            }
+            
+            container.innerHTML = `<div class="memo-list">` +
+                records.map(r => `
+                    <div class="memo-card">
+                        <div class="memo-date">${formatDate(r.date)} ${r.tool ? '· ' + r.tool : ''}</div>
+                        <div class="memo-content">${r.prompt}</div>
+                        <div class="memo-actions">
+                            <button class="memo-action" onclick="viewAI('${r.id}')">查看</button>
+                            <button class="memo-action" onclick="deleteAI('${r.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `).join('') + '</div>';
+        }
+        
+        function viewAI(id) {
+            const records = getData('aiRecords');
+            const r = records.find(x => x.id === id);
+            if (!r) return;
+            
+            document.getElementById('viewModalTitle').textContent = 'AI使用记录';
+            document.getElementById('viewModalBody').innerHTML = `
+                ${r.tool ? `<div class="view-field"><label>工具</label><div class="content">${r.tool}</div></div>` : ''}
+                ${r.purpose ? `<div class="view-field"><label>目的</label><div class="content">${r.purpose}</div></div>` : ''}
+                ${r.prompt ? `<div class="view-field"><label>提示词</label><div class="content">${r.prompt}</div></div>` : ''}
+                ${r.result ? `<div class="view-field"><label>结果</label><div class="content">${r.result}</div></div>` : ''}
+                ${r.reflection ? `<div class="view-field"><label>反思</label><div class="content">${r.reflection}</div></div>` : ''}
+            `;
+            document.getElementById('viewModal').classList.add('show');
+        }
+        
+        function deleteAI(id) {
+            if (!confirm('确定删除？')) return;
+            let records = getData('aiRecords');
+            records = records.filter(r => r.id !== id);
+            setData('aiRecords', records);
+            showToast('已删除');
+            renderAIHistory();
+        }
+        
+        // ========== 金句 ==========
+        function saveQuote() {
+            const content = document.getElementById('quoteContent').value.trim();
+            const source = document.getElementById('quoteSource').value.trim();
+            const reason = document.getElementById('quoteReason').value.trim();
+            
+            if (!content) {
+                showToast('请填写金句内容');
+                return;
+            }
+            
+            const quote = {
+                id: generateId(),
+                content, source, reason,
+                date: new Date().toISOString()
+            };
+            
+            const quotes = getData('quotes');
+            quotes.unshift(quote);
+            setData('quotes', quotes);
+            
+            recordCount++;
+            localStorage.setItem(STORAGE_KEYS.count, recordCount);
+            
+            clearQuote();
+            showToast('金句已保存');
+            renderQuoteHistory();
+        }
+        
+        function clearQuote() {
+            document.getElementById('quoteContent').value = '';
+            document.getElementById('quoteSource').value = '';
+            document.getElementById('quoteReason').value = '';
+        }
+        
+        function renderQuoteHistory() {
+            const quotes = getData('quotes');
+            document.getElementById('quoteCount').textContent = quotes.length + ' 条';
+            const container = document.getElementById('quoteHistory');
+            
+            if (quotes.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📖</div><p class="empty-text">还没有金句</p></div>';
+                return;
+            }
+            
+            container.innerHTML = `<div class="memo-list">` +
+                quotes.map(q => `
+                    <div class="memo-card">
+                        <div class="memo-date">${formatDate(q.date)}</div>
+                        <div class="memo-content">"${q.content}"${q.source ? '<br><small style="color:#999">—— ' + q.source + '</small>' : ''}</div>
+                        <div class="memo-actions">
+                            <button class="memo-action" onclick="viewQuote('${q.id}')">查看</button>
+                            <button class="memo-action" onclick="shareQuote('${q.id}')">📤</button>
+                            <button class="memo-action" onclick="deleteQuote('${q.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `).join('') + '</div>';
+        }
+        
+        function viewQuote(id) {
+            const quotes = getData('quotes');
+            const q = quotes.find(x => x.id === id);
+            if (!q) return;
+            
+            document.getElementById('viewModalTitle').textContent = '每日金句';
+            document.getElementById('viewModalBody').innerHTML = `
+                ${q.content ? `<div class="view-field"><label>金句</label><div class="content">"${q.content}"</div></div>` : ''}
+                ${q.source ? `<div class="view-field"><label>出处</label><div class="content">${q.source}</div></div>` : ''}
+                ${q.reason ? `<div class="view-field"><label>为什么喜欢</label><div class="content">${q.reason}</div></div>` : ''}
+            `;
+            document.getElementById('viewModal').classList.add('show');
+        }
+        
+        function shareQuote(id) {
+            const quotes = getData('quotes');
+            const q = quotes.find(x => x.id === id);
+            if (!q) return;
+            
+            const date = new Date(q.date).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' });
+            
+            document.getElementById('shareCardTarget').innerHTML = `
+                <div class="share-card" id="shareCardElement">
+                    <div class="share-card-bg"></div>
+                    <div class="share-card-inner">
+                        <div class="share-card-date">${date}</div>
+                        <div class="share-card-title">📖 每日一句</div>
+                        <div class="share-card-text" style="font-style:italic;font-size:1.1rem;">"${q.content.substring(0, 100)}${q.content.length > 100 ? '...' : ''}"</div>
+                        ${q.source ? `<div style="margin-top:12px;font-size:0.85rem;opacity:0.8;">—— ${q.source}</div>` : ''}
+                        <div class="share-card-footer"><div class="share-card-brand">我的Get笔记</div></div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('shareModal').classList.add('show');
+        }
+        
+        function deleteQuote(id) {
+            if (!confirm('确定删除？')) return;
+            let quotes = getData('quotes');
+            quotes = quotes.filter(q => q.id !== id);
+            setData('quotes', quotes);
+            showToast('已删除');
+            renderQuoteHistory();
+        }
+        
+        // ========== 发现模块 ==========
+        function generateSummary() {
+            const all = [
+                ...getData('diaries').map(d => ({ ...d, type: 'diary' })),
+                ...getData('insights').map(i => ({ ...i, type: 'insight' })),
+                ...getData('aiRecords').map(a => ({ ...a, type: 'ai' })),
+                ...getData('quotes').map(q => ({ ...q, type: 'quote' })),
+                ...getData('timeline').map(t => ({ ...t, type: 'note' }))
+            ];
+            
+            const result = document.getElementById('discoverResult');
+            
+            if (all.length === 0) {
+                result.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><p class="empty-text">记录一些内容后再来分析吧</p></div>';
+                return;
+            }
+            
+            const diaries = getData('diaries').length;
+            const insights = getData('insights').length;
+            const aiRecords = getData('aiRecords').length;
+            const quotes = getData('quotes').length;
+            
+            let html = `
+                <div class="report-card">
+                    <h4>📊 记录统计</h4>
+                    <div class="stat-grid">
+                        <div class="stat-item"><div class="num">${diaries}</div><div class="label">日记</div></div>
+                        <div class="stat-item"><div class="num">${insights}</div><div class="label">一得</div></div>
+                        <div class="stat-item"><div class="num">${aiRecords}</div><div class="label">AI</div></div>
+                        <div class="stat-item"><div class="num">${quotes}</div><div class="label">金句</div></div>
+                        <div class="stat-item"><div class="num">${getData('timeline').length}</div><div class="label">笔记</div></div>
+                        <div class="stat-item"><div class="num">${all.length}</div><div class="label">总计</div></div>
+                    </div>
+                </div>
+                
+                <div class="report-card">
+                    <h4>💡 洞察</h4>
+                    <div class="content">
+                        ${diaries > insights ? '你更倾向于记录生活事件，' : '你注重学习与成长，'}
+                        ${aiRecords > 0 ? '同时积极探索AI工具的应用。' : '可以尝试记录AI使用心得。'}
+                        <br><br>
+                        ${all.length >= 10 ? '你已经积累了' + all.length + '条记录，形成了小小的知识库！' : '继续坚持，记录会越来越有价值。'}
+                    </div>
+                </div>
+            `;
+            
+            result.innerHTML = html;
+            showToast('汇总生成完成');
+        }
+        
+        function generateSprout() {
+            const all = [
+                ...getData('diaries'),
+                ...getData('insights'),
+                ...getData('quotes')
+            ];
+            
+            const result = document.getElementById('discoverResult');
+            
+            if (all.length < 3) {
+                result.innerHTML = '<div class="empty-state"><div class="empty-icon">🌱</div><p class="empty-text">至少需要3条记录才能发芽</p></div>';
+                return;
+            }
+            
+            // 简单关键词提取
+            const keywords = {};
+            all.forEach(item => {
+                const text = (item.q1 || item.content || item.q3 || '').substring(0, 100);
+                const words = text.match(/[\u4e00-\u9fa5]{2,}/g) || [];
+                words.forEach(w => {
+                    if (w.length >= 2) keywords[w] = (keywords[w] || 0) + 1;
+                });
+            });
+            
+            const topWords = Object.entries(keywords)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 8);
+            
+            const colors = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4', '#84cc16'];
+            
+            let html = `
+                <div class="report-card">
+                    <h4>🌱 笔记发芽</h4>
+                    <div class="content">
+                        <p>你的记录中反复出现的关键词：</p>
+                        <div class="word-cloud">
+                            ${topWords.map(([word, count], i) => 
+                                `<span style="background:${colors[i % colors.length]};font-size:${0.9 + count * 0.15}rem">${word}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="report-card">
+                    <h4>🔗 知识连接</h4>
+                    <div class="content">
+                        ${all.length >= 5 ? '你已经有' + all.length + '条记录，它们之间可能存在有趣的联系。' : ''}
+                        <br><br>
+                        <strong>建议：</strong>定期回顾旧记录，往往能发现新的关联。
+                    </div>
+                </div>
+            `;
+            
+            result.innerHTML = html;
+            showToast('发芽分析完成');
+        }
+        
+        function generateMirror() {
+            const all = [
+                ...getData('diaries').map(d => ({ ...d, type: 'diary' })),
+                ...getData('insights').map(i => ({ ...i, type: 'insight' })),
+                ...getData('aiRecords').map(a => ({ ...a, type: 'ai' })),
+                ...getData('quotes').map(q => ({ ...q, type: 'quote' }))
+            ];
+            
+            const result = document.getElementById('discoverResult');
+            
+            if (all.length === 0) {
+                result.innerHTML = '<div class="empty-state"><div class="empty-icon">👤</div><p class="empty-text">还没有足够的数据生成画像</p></div>';
+                return;
+            }
+            
+            // 分析关键词
+            const allText = all.map(a => a.q1 || a.q2 || a.content || a.prompt || '').join('');
+            
+            const traits = [];
+            const traitMap = {
+                '反思': ['思考', '觉得', '感觉', '为什么', '原因', '分析'],
+                '行动': ['做', '计划', '目标', '完成', '开始'],
+                '学习': ['学习', '知识', '技能', '进步', '成长'],
+                '社交': ['朋友', '同事', '交流', '合作'],
+                '创造': ['创意', '想法', '设计', '创作']
+            };
+            
+            Object.entries(traitMap).forEach(([trait, words]) => {
+                let score = 0;
+                words.forEach(w => {
+                    const regex = new RegExp(w, 'g');
+                    score += (allText.match(regex) || []).length;
+                });
+                if (score > 0) traits.push({ name: trait, score: Math.min(100, score * 10) });
+            });
+            
+            traits.sort((a, b) => b.score - a.score);
+            
+            let html = `
+                <div class="report-card">
+                    <h4>👤 你眼中的我</h4>
+                    <div class="content">
+                        <p style="margin-bottom:16px;">基于 ${all.length} 条记录生成</p>
+                        <div class="trait-list">
+                            ${traits.slice(0, 4).map(t => `
+                                <div class="trait-item">
+                                    <span class="trait-name">${t.name}</span>
+                                    <div class="trait-bar"><div class="trait-fill" style="width:${t.score}%"></div></div>
+                                    <span class="trait-score">${t.score}%</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="report-card">
+                    <h4>💎 洞察</h4>
+                    <div class="content">
+                        ${traits.length > 0 ? 
+                            `从你的记录来看，你是一个${traits[0].name}倾向明显的人。` : 
+                            '你的记录风格比较均衡。'}
+                        <br><br>
+                        ${all.length >= 10 ? '你已经养成了良好的记录习惯，继续保持！' : '多记录一些，能帮助你更好地认识自己。'}
+                    </div>
+                </div>
+            `;
+            
+            result.innerHTML = html;
+            showToast('画像生成完成');
+        }
+        
+        // ========== AI润色功能 ==========
+        async function polishText(textareaId) {
+            const textarea = document.getElementById(textareaId);
+            const text = textarea.value.trim();
+            
+            if (!text) {
+                showToast('请先输入内容');
+                return;
+            }
+            
+            // 移除已有的润色结果
+            const existing = textarea.parentElement.querySelector('.polish-result');
+            if (existing) existing.remove();
+            
+            // 显示加载中
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'polish-result';
+            loadingDiv.innerHTML = `
+                <h5>✨ AI润色中...</h5>
+                <div class="polish-text" style="color:#999;">正在调用AI进行润色，请稍候...</div>
+            `;
+            textarea.parentElement.appendChild(loadingDiv);
+            
+            try {
+                // 调用后端API
+                const response = await fetch('/api/polish', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        type: '日记'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    throw new Error(data.error || '润色失败');
+                }
+                
+                loadingDiv.remove();
+                
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'polish-result';
+                resultDiv.innerHTML = `
+                    <h5>✨ AI润色结果</h5>
+                    <div class="polish-text">${data.polished}</div>
+                    <div class="polish-actions">
+                        <button class="action-btn" onclick="applyPolish('${textareaId}', this)">应用修改</button>
+                        <button class="action-btn" onclick="this.closest('.polish-result').remove()">取消</button>
+                    </div>
+                `;
+                
+                textarea.parentElement.appendChild(resultDiv);
+                showToast('润色完成');
+                
+            } catch (error) {
+                loadingDiv.remove();
+                console.error('润色出错:', error);
+                
+                // 降级到本地简单润色
+                let polished = text
+                    .replace(/，\s*/g, '，')
+                    .replace(/。\s*/g, '。')
+                    .replace(/！\s*/g, '！')
+                    .replace(/？\s*/g, '？')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'polish-result';
+                resultDiv.innerHTML = `
+                    <h5>✨ 本地润色结果（AI服务暂时不可用）</h5>
+                    <div class="polish-text">${polished}</div>
+                    <div class="polish-actions">
+                        <button class="action-btn" onclick="applyPolish('${textareaId}', this)">应用修改</button>
+                        <button class="action-btn" onclick="this.closest('.polish-result').remove()">取消</button>
+                    </div>
+                `;
+                
+                textarea.parentElement.appendChild(resultDiv);
+                showToast('AI服务暂时不可用，已使用本地润色');
+            }
+        }
+        
+        function applyPolish(textareaId, btn) {
+            const textarea = document.getElementById(textareaId);
+            const resultDiv = btn.closest('.polish-result');
+            const polishedText = resultDiv.querySelector('.polish-text').textContent
+                .replace('💡 建议：可以尝试加入更多细节，让表达更具体。', '')
+                .trim();
+            
+            textarea.value = polishedText;
+            resultDiv.remove();
+            showToast('已应用修改');
+        }
+        
+        // ========== AI模块文件上传 ==========
+        let aiFiles = [];
+        
+        function handleAIFile(input) {
+            aiFiles = Array.from(input.files);
+            const list = document.getElementById('aiFileList');
+            if (aiFiles.length) {
+                document.getElementById('aiFiles').parentElement.classList.add('has-files');
+                list.innerHTML = aiFiles.map((f, i) => 
+                    `<span class="file-item">📎 ${f.name.substring(0, 15)} <span class="remove" onclick="event.stopPropagation(); removeAIFile(${i})">×</span></span>`
+                ).join('');
+            } else {
+                document.getElementById('aiFiles').parentElement.classList.remove('has-files');
+                list.innerHTML = '';
+            }
+        }
+        
+        function removeAIFile(index) {
+            aiFiles.splice(index, 1);
+            handleAIFile({ files: aiFiles });
+        }
+        
+        // ========== 付费功能 ==========
+        function unlockPro() {
+            // 模拟解锁
+            localStorage.setItem(STORAGE_KEYS.paid, 'true');
+            isPaid = true;
+            document.getElementById('paywallModal').classList.remove('show');
+            showToast('已解锁专业版！');
+        }
+        
+        // ========== 语音输入 ==========
+        let recognition = null;
+        
+        function startQuickVoice() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showToast('浏览器不支持语音输入');
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'zh-CN';
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            
+            const btn = document.getElementById('quickVoiceBtn');
+            btn.classList.add('active');
+            
+            recognition.onresult = event => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                document.getElementById('quickNote').value = transcript;
+            };
+            
+            recognition.onend = () => {
+                btn.classList.remove('active');
+            };
+            
+            recognition.onerror = () => {
+                btn.classList.remove('active');
+                showToast('语音输入出错');
+            };
+            
+            recognition.start();
+            showToast('开始说话...');
+            
+            setTimeout(() => {
+                if (recognition) {
+                    recognition.stop();
+                    btn.classList.remove('active');
+                }
+            }, 10000);
+        }
+        
+        // ========== 初始化 ==========
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateUserUI();
+            renderTimeline();
+            renderDiaryHistory();
+            renderInsightHistory();
+            renderAIHistory();
+            renderQuoteHistory();
+            updateTrialBanner();
+            checkTrialExpiry();
+            
+            // 如果已登录，自动同步云端数据
+            if (authToken) {
+                await syncFromCloud();
+            }
+        });
+        
+        // 关闭弹窗
+        document.addEventListener('click', e => {
+            if (e.target.classList.contains('modal-overlay')) {
+                e.target.classList.remove('show');
+            }
+            if (e.target.classList.contains('share-modal')) {
+                e.target.classList.remove('show');
+            }
+            if (e.target.classList.contains('paywall-modal')) {
+                e.target.classList.remove('show');
+            }
+            if (e.target.classList.contains('trial-modal')) {
+                e.target.classList.remove('show');
+            }
+            if (e.target.classList.contains('auth-modal')) {
+                e.target.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
