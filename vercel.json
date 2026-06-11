@@ -1,9 +1,39 @@
 {
   "version": 2,
+  "builds": [
+    {
+      "src": "auth.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "data.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "polish.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "sync.js",
+      "use": "@vercel/node"
+    }
+  ],
   "routes": [
     {
-      "src": "/api/(.*)",
-      "dest": "/api/$1"
+      "src": "/api/auth",
+      "dest": "/auth.js"
+    },
+    {
+      "src": "/api/data",
+      "dest": "/data.js"
+    },
+    {
+      "src": "/api/polish",
+      "dest": "/polish.js"
+    },
+    {
+      "src": "/api/sync",
+      "dest": "/sync.js"
     },
     {
       "src": "/(.*)",
